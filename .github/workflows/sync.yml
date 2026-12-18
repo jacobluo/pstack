@@ -45,6 +45,25 @@ jobs:
           name: reviewed-input
           path: ${{ runner.temp }}/sync.patch
           retention-days: 1
+  report-failure:
+    needs: check
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Flag an existing sync PR without publishing failed inputs
+        env:
+          GH_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "Sync verification failed. No patch published. See $url" >> "$GITHUB_STEP_SUMMARY"
+          number=$(gh pr list --head sync/cursor-pstack --base main --state open --json number --jq '.[0].number // empty')
+          if test -n "$number"; then
+            gh pr comment "$number" --body "New upstream check failed. This PR still contains the last validated snapshot. Inspect failed steps before merging: $url"
+          fi
   propose:
     needs: check
     if: needs.check.outputs.changed == 'true'
@@ -104,7 +123,7 @@ jobs:
             echo 'Upstream snapshot and generated packages. Review skill changes, model defaults, permissions, and version bump before merging.'
             echo "Build, reproducibility, type and fixture checks passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo '~~~'
-            git diff --cached --stat -- upstream/pstack | tail -100
+            node scripts/describe-sync.mjs
             git diff --cached -- upstream.lock.json
             echo '~~~'
           } > "$RUNNER_TEMP/summary.md"

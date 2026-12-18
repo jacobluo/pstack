@@ -1,0 +1,3 @@
+**Delegation and role defaults.** Use the host adapter's named agent or role-brief fallback and only the native models available in this session. Before delegation, load the dedicated model sheet if one exists. Map architecture to architecture, code to the relevant feature, refactoring, bug-fix, perf-issue or hillclimb line, writing to judgment and prose, and verification to swarm workers. Respect panel counts. Missing or unsupported choices inherit the client settings. No migration marker is required.
+
+Review delegates' work and write your own summary. Distinguish independent review from different-model review. A missing independent check remains pending.

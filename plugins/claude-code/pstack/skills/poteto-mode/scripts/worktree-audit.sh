@@ -38,13 +38,7 @@ if [ -z "$base" ]; then
 	echo "warn: no -b given; MERGED checks against $base" >&2
 fi
 
-# The base drives the merge check. The fetch is best-effort (stale is fine for
-# a first pass) and runs before the check, since -b may name a branch not
-# fetched yet. The explicit refspec creates it even in a single-branch clone.
-case "$base" in
-origin/*) git fetch origin "+refs/heads/${base#origin/}:refs/remotes/$base" --quiet 2>/dev/null \
-	|| echo "warn: could not fetch $base; merged column may be stale" >&2 ;;
-esac
+echo "Local refs only. Verify freshness separately before cleanup." >&2
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1 || { echo "error: base ref not found: $base" >&2; exit 1; }
 
 # GNU coreutils (Linux, Homebrew gnubin) reads `stat -f` as file system status
@@ -87,8 +81,9 @@ git worktree list --porcelain | awk '/^worktree /{print substr($0,10)}' | while 
 	git merge-base --is-ancestor "$head" "$base" 2>/dev/null && merged=YES || merged=no
 
 	# Distinguish real WIP (tracked edits) from disposable untracked scratch.
-	porcelain=$(git -C "$wt" status --porcelain 2>/dev/null)
-	if [ -z "$porcelain" ]; then dirty=clean
+	porcelain=$(git --no-optional-locks -C "$wt" status --porcelain --ignored 2>/dev/null) || porcelain=UNKNOWN
+	if [ "$porcelain" = UNKNOWN ]; then dirty=unknown
+	elif [ -z "$porcelain" ]; then dirty=clean
 	elif printf '%s\n' "$porcelain" | grep -qv '^??'; then
 		dirty="wip:$(printf '%s\n' "$porcelain" | grep -cv '^??')"
 	else dirty="scratch:$(printf '%s\n' "$porcelain" | grep -c '^??')"; fi
@@ -105,15 +100,8 @@ git worktree list --porcelain | awk '/^worktree /{print substr($0,10)}' | while 
 		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	last="-"; recent=no
-
-	case "$dirty" in wip:*) bucket=hold-wip ;; *)
-		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
-			if [ "$recent" = yes ]; then bucket=verify-recent-chat
-			elif [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=review
-			else bucket=review; fi ;;
-		esac ;;
-	esac
+	last="-"
+	case "$dirty" in clean) case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *) bucket=review ;; esac ;; *) bucket=hold-wip ;; esac
 
 	printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
 		"$size" "$age" "$merged" "$dirty" "$remote" "$pr" "$last" "$bucket" "$wt"

@@ -100,16 +100,43 @@ export function adapt(root, host) {
         text,
     );
   }
+  put(
+    mode + "SKILL.md",
+    get(mode + "SKILL.md").replace(
+      /\*\*Defaults for every [\s\S]*?(?=\*\*Fresh subagents)/,
+      read("adapters/roles.md") + "\n",
+    ),
+  );
+  const bot = "skills/make-bot-ui/SKILL.md";
+  put(
+    bot,
+    get(bot).replace(
+      /## Create the webhook routine[\s\S]*?(?=## Handle the webhook wake)/,
+      "## Host capability limits\n\nCursor Automations are unavailable here. Do not request secrets, create a webhook, install software or expose a service. Offer a local UI design and mark the live integration unavailable. The event format below is reference material only.\n\n",
+    ),
+  );
+  put(mode + "scripts/bootstrap.ts", read("adapters/bootstrap.ts"));
   const audit = mode + "scripts/worktree-audit.sh";
   put(
     audit,
     get(audit)
+      .replace(
+        /# The base drives[\s\S]*?\nesac\n/,
+        'echo "Local refs only. Verify freshness separately before cleanup." >&2\n',
+      )
       .replace(/# Transcripts dir:[\s\S]*?now=\$\(date/, "now=$(date")
       .replace(
-        /\t# Most recent chat[\s\S]*?\trecent=.*\n/,
-        '\tlast="-"; recent=no\n',
+        /\t# Most recent chat[\s\S]*?(?=\tprintf "%s\\t)/,
+        '\tlast="-"\n\tcase "$dirty" in clean) case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *) bucket=review ;; esac ;; *) bucket=hold-wip ;; esac\n\n',
       )
       .replaceAll("print $2", "print substr($0,10)")
-      .replaceAll("bucket=safe", "bucket=review"),
+      .replace(
+        'porcelain=$(git -C "$wt" status --porcelain 2>/dev/null)',
+        'porcelain=$(git --no-optional-locks -C "$wt" status --porcelain --ignored 2>/dev/null) || porcelain=UNKNOWN',
+      )
+      .replace(
+        'if [ -z "$porcelain" ]',
+        'if [ "$porcelain" = UNKNOWN ]; then dirty=unknown\n\telif [ -z "$porcelain" ]',
+      ),
   );
 }

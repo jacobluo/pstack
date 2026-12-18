@@ -72,3 +72,40 @@ test("sync ignores unrelated changes, updates once, and rejects links or generat
   assert.match(sync().stderr, /generator changed/);
   assert.equal(read(file), lock);
 });
+test("PR review summary classifies added, deleted, renamed and changed workflows", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "market-summary-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-C", dir, ...args]);
+  git("init", "-b", "main");
+  function add(name, text) {
+    const path = join(dir, "upstream/pstack/skills", name);
+    mkdirSync(path, { recursive: true });
+    writeFileSync(join(path, "SKILL.md"), text);
+  }
+  add("old", "first");
+  add("deleted", "gone");
+  add("changed", "permission v1");
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=test",
+    "-c",
+    "user.email=test@example.org",
+    "commit",
+    "-m",
+    "base",
+  );
+  git("mv", "upstream/pstack/skills/old", "upstream/pstack/skills/new");
+  git("rm", "-r", "upstream/pstack/skills/deleted");
+  add("changed", "permission v2");
+  add("added", "new");
+  git("add", ".");
+  const result = spawnSync(
+    process.execPath,
+    [resolve("scripts/describe-sync.mjs")],
+    { cwd: dir, encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const entry of ["A added", "D deleted", "R old -> new", "M changed"])
+    assert.ok(result.stdout.includes(entry), result.stdout);
+});

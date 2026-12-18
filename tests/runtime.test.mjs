@@ -68,7 +68,7 @@ for (const host of ["codex", "claude-code"]) {
           ),
         );
         const archived = cmd("--id", "old");
-        if (archived.status !== 0)
+        if (archived.stderr.includes("Skipped"))
           assert.match(archived.stderr, /Compressed Codex history requires/);
         else assert.equal(JSON.parse(archived.stdout)[0].id, "old");
       }
@@ -124,6 +124,19 @@ test("worktree audit holds a recent workspace with spaces without consulting Cur
       payload: { id: "now", cwd: other },
     }) + "\n",
   );
+  // A child may switch projects. Its malformed body must never enter this audit.
+  writeFileSync(
+    join(dir, "sessions/foreign.jsonl"),
+    JSON.stringify({
+      type: "session_meta",
+      payload: {
+        id: "child",
+        parent_thread_id: "now",
+        cwd: join(dir, "unrelated"),
+      },
+    }) + "\nprivate-sentinel\n",
+  );
+  git("-C", repo, "worktree", "add", "-b", "idle", join(dir, "idle"));
   const res = spawnSync(
     process.execPath,
     [
@@ -142,4 +155,38 @@ test("worktree audit holds a recent workspace with spaces without consulting Cur
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /verify-recent-chat\t.*active tree/);
   assert.ok(existsSync(other));
+});
+test("Codex excludes later foreign turns and reports corrupt neighbors while retaining valid history", (t) => {
+  const home = temp(t),
+    cwd = "/one",
+    dir = join(home, "sessions");
+  mkdirSync(dir);
+  const cmd = () =>
+    run(
+      "plugins/codex/pstack/docs/harness/codex/sessions.mjs",
+      "--cwd",
+      cwd,
+      "--home",
+      home,
+      "--id",
+      "mixed",
+      "--read",
+    );
+  writeFileSync(
+    join(dir, "mixed.jsonl"),
+    [
+      { type: "session_meta", payload: { id: "mixed", cwd } },
+      { type: "response_item", payload: { text: "current-project" } },
+      { type: "turn_context", payload: { cwd: "/two" } },
+      { type: "response_item", payload: { text: "private-other-project" } },
+    ]
+      .map((line) => JSON.stringify(line))
+      .join("\n"),
+  );
+  assert.doesNotMatch(cmd().stdout, /private-other-project/);
+  writeFileSync(join(dir, "broken.jsonl"), "bad metadata");
+  const result = cmd();
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /current-project/);
+  assert.match(result.stderr, /Skipped/);
 });

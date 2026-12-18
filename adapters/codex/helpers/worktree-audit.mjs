@@ -6,7 +6,7 @@ import { realpath } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { readSessions, rolloutLines } from "./sessions.mjs";
+import { readSessions, scopedLines } from "./sessions.mjs";
 
 const within = (cwd, root) => cwd === root || cwd.startsWith(join(root, sep));
 const recent = (modifiedAt, now) =>
@@ -89,22 +89,13 @@ export async function includeCodexActivity(
   const scoped = new Set(
     newestFirst.filter(({ cwd }) => roots.some((root) => within(cwd, root))),
   );
-  const children = new Map();
-  for (const session of newestFirst) {
-    if (!session.parentId) continue;
-    if (!children.has(session.parentId)) children.set(session.parentId, []);
-    children.get(session.parentId).push(session);
-  }
-  for (const session of scoped) {
-    for (const child of children.get(session.id) || []) scoped.add(child);
-  }
   for (const session of newestFirst) {
     if (!scoped.has(session) || !recent(session.modifiedAt, now)) continue;
     const candidates = rows.filter(
       (row) => !row.session || row.session.modifiedAt < session.modifiedAt,
     );
     if (!candidates.length) continue;
-    for await (const line of rolloutLines(session.path)) {
+    for await (const line of scopedLines(session)) {
       let entry;
       try {
         entry = JSON.parse(line);

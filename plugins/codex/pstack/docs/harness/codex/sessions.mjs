@@ -73,6 +73,30 @@ export async function* rolloutLines(path) {
   if (pending) yield pending;
 }
 
+// Stop at the first uncertain boundary rather than emitting later turns.
+export async function* scopedLines(session) {
+  for await (const line of rolloutLines(session.path)) {
+    let row;
+    try {
+      row = JSON.parse(line);
+    } catch {
+      console.error("Skipped unverified history after a malformed record");
+      return;
+    }
+    const cwd = row?.payload?.cwd ?? row?.cwd;
+    if (
+      cwd !== undefined &&
+      (typeof cwd !== "string" ||
+        !isAbsolute(cwd) ||
+        resolve(cwd) !== session.cwd)
+    ) {
+      console.error("Skipped remaining history after a workspace change");
+      return;
+    }
+    yield line;
+  }
+}
+
 async function sessionMetadata(path) {
   for await (const line of rolloutLines(path)) {
     let entry;
@@ -108,11 +132,18 @@ async function sessionMetadata(path) {
 
 export async function readSessions(
   home = process.env.CODEX_HOME || join(homedir(), ".codex"),
+  strict = true,
 ) {
   const sessions = [];
   for (const directory of ["sessions", "archived_sessions"]) {
-    for await (const path of rollouts(join(home, directory)))
-      sessions.push(await sessionMetadata(path));
+    for await (const path of rollouts(join(home, directory))) {
+      try {
+        sessions.push(await sessionMetadata(path));
+      } catch (error) {
+        if (strict) throw error;
+        console.error("Skipped session:", error.message.split(": ")[0]);
+      }
+    }
   }
   return sessions.sort(
     (a, b) => b.modifiedAt - a.modifiedAt || a.path.localeCompare(b.path),
@@ -138,7 +169,7 @@ if (
       throw new Error("--cwd requires an absolute workspace path");
     if (values.read && !values.id)
       throw new Error("--read requires --id and --cwd");
-    const sessions = await readSessions(values.home);
+    const sessions = await readSessions(values.home, false);
     const matching = sessions.filter(
       (session) =>
         session.cwd === resolve(values.cwd) &&
@@ -148,7 +179,8 @@ if (
     if (values.read) {
       if (!matching.length)
         throw new Error("No matching Codex session in the requested workspace");
-      for await (const chunk of readRollout(matching[0].path)) {
+      for await (const line of scopedLines(matching[0])) {
+        const chunk = line + "\n";
         if (!process.stdout.write(chunk)) await once(process.stdout, "drain");
       }
     } else {

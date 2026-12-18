@@ -114,5 +114,29 @@ test("cached README and worker route to the installed market instead of upstream
     assert.ok(!md.includes("install pstack@cursor-plugins"));
     const worker = readFileSync(root + "/skills/poteto-mode/worker.md", "utf8");
     assert.ok(worker.includes("docs/harness/" + host + ".md"));
+    assert.doesNotMatch(
+      readFileSync(
+        root + "/skills/poteto-mode/scripts/worktree-audit.sh",
+        "utf8",
+      ),
+      /git fetch/,
+    );
+  }
+});
+test("native workflows inherit model choices and never bootstrap optional software", () => {
+  for (const host of ["codex", "claude-code"]) {
+    const skills = "plugins/" + host + "/pstack/skills/";
+    assert.doesNotMatch(
+      readFileSync(skills + "poteto-mode/SKILL.md", "utf8"),
+      /# defaults: 3|defaults to Opus/,
+    );
+    assert.doesNotMatch(
+      readFileSync(skills + "make-bot-ui/SKILL.md", "utf8"),
+      /sudo |tailscale up/,
+    );
+    assert.doesNotMatch(
+      readFileSync(skills + "poteto-mode/scripts/bootstrap.ts", "utf8"),
+      /spawnSync/,
+    );
   }
 });
