@@ -45,13 +45,18 @@ export function port(file, text, host, skills) {
       return read("adapters/cleanup.md").replace(
         "{{audit}}",
         codex
-          ? '`node "<installed plugin root>/docs/harness/codex/worktree-audit.mjs"`'
-          : "`bash scripts/worktree-audit.sh` from this skill's folder",
+          ? '`node "<installed plugin root>/docs/harness/codex/worktree-audit.mjs" <absolute-repository>`'
+          : '`bash "<installed plugin root>/skills/poteto-mode/scripts/worktree-audit.sh" <absolute-repository>`',
+      );
+    if (["shipping.md", "autopilot-full.md"].includes(file.split("/").at(-1)))
+      body = body.replace(
+        /^(### .+)$/m,
+        "$1\n\nRequire explicit authorization for each push, PR and merge target and separate confirmation for every force-push target, including with a lease. Pass these limits to delegates.",
       );
     body = body
       .replace(
         "Invoked at the end of every other playbook.",
-        "Only run with explicit authorization to publish this PR. Otherwise finish locally.",
+        "Only run with separate authorization to push and open this PR. Otherwise finish locally.",
       )
       .replace(/ \(default `claude-opus-5-5-xhigh-fast`\)/g, "")
       .replace(
@@ -86,8 +91,8 @@ export function port(file, text, host, skills) {
       )
       .replace("or use `AskQuestion`", "or ask for a decision")
       .replace(
-        "through the run's PR tool with `draft: false`. Without one, use",
-        "using",
+        "the root agent's store (path in the system prompt)",
+        "the shared storage directory identified by the lead agent with an absolute path",
       )
       .replace(
         "The prior trail is authoritative input.",
@@ -109,6 +114,14 @@ export function port(file, text, host, skills) {
       case "poteto-mode":
         body = body
           .replace(", whether a Task subagent or a Project worker", "")
+          .replace(
+            "only load from a slash command",
+            "require explicit selection",
+          )
+          .replace(
+            "force-push to shared branches",
+            "any force-push (confirm the target and impact separately)",
+          )
           .replace(
             "`/deslop` from the `cursor-team-kit` plugin",
             "use deslop if available or clean up the diff directly",
@@ -132,7 +145,7 @@ export function port(file, text, host, skills) {
           )
           .replace(
             /Opus 5\.5 always runs.*?Say so\./,
-            "Use the `swarm workers` line for verification. If a choice is rejected, report it, try the calling skill's fallback or the nearest supported choice in the same family, then inherit. Never retry a rejected model.",
+            "Use the `swarm workers` line for verification. If a choice is rejected, report it and inherit the host default. Never retry a rejected model.",
           )
           .replace(
             "the todolist tool",
@@ -231,7 +244,7 @@ export function port(file, text, host, skills) {
           .replace(
             /`~\/\.cursor.*?(?=Spawn more)/,
             sheet +
-              ". Default to three available diverse models when possible, otherwise use independent inherited seats. For `auto` or `inherit-parent` omit the model. Replace a rejected choice within its family or drop the seat, keep at least two runners, and report any fallback or lack of diversity. ",
+              ". Default to three independent inherited seats. Use one seat per configured entry. For `auto` or `inherit-parent` omit the model. Inherit for rejected choices, keep at least two runners, and report any fallback or lack of diversity. ",
           )
           .replace(
             "in one message with `run_in_background: true`",
@@ -240,7 +253,7 @@ export function port(file, text, host, skills) {
           .replace(
             /`~\/\.cursor.*?(?=While you read)/,
             sheet +
-              ". Use the first available model from another vendor. Skip inherited entries. If the parent's vendor is unknown, use the first explicit model and disclose the unchecked vendor. Try a supported same-family substitute before the next entry. Report a skipped judge if none qualifies. ",
+              ". Use the first available model from another vendor. Skip inherited entries. If the parent's vendor is unknown, use the first explicit model and disclose the unchecked vendor. Skip unavailable choices and report them. Report a skipped judge if none qualifies. ",
           );
         break;
       case "swarm":
@@ -248,7 +261,7 @@ export function port(file, text, host, skills) {
           .replace(
             /`~\/\.cursor.*?(?=For a model race)/,
             sheet +
-              ". Inherit for missing, `auto` or `inherit-parent` entries. Report rejected choices and use a supported same-family alternative or inherit. ",
+              ". Inherit for missing, `auto` or `inherit-parent` entries. Report rejected choices and inherit. ",
           )
           .replace(
             /^Spawn all N workers .*$/m,
@@ -263,8 +276,18 @@ export function port(file, text, host, skills) {
             "pin that base in its worktree and brief",
           );
         break;
+      case "maintain-verification-skill":
+        body = body.replace(
+          "For changed: one PR of proven corrections",
+          "For changed: one PR of proven corrections with separate authorization to push and open the PR (otherwise keep it local)",
+        );
+        break;
       case "automate-me":
         body = body
+          .replace(
+            "Work in a worktree off main. Commit and open a PR.",
+            "For a project skill, work in a worktree off main and commit. Push and open a PR only with separate explicit authorization for each target. Keep personal skills local.",
+          )
           .replace(/^Locate the active workspace's transcripts .*$/m, history)
           .replace(
             "Cursor's built-in `create-skill` skill",

@@ -2,7 +2,7 @@ import { files, read, write } from "./files.mjs";
 import { join } from "node:path";
 
 // Classify platform operations, not every mention of another product.
-export const reasons = {
+const reasons = {
   "poteto-mode":
     "角色、模型表、清单、授权与配套工作流。宿主未提供的跨厂商评审、后台唤醒和云端执行不能保证",
   "poteto-help": "安装、命令和任务入口。没有 Cursor 常驻模式",
@@ -64,7 +64,7 @@ export function checkOperations(root) {
     if (file === "skills/no-prose/SKILL.md")
       text = text.replace("`.cursor/rules/**`, `.cursor/skills/**`", "");
     const unmapped = text.match(
-      /\.cursor\/|agent-transcripts\/|`Task`|\bTask subagent|generalPurpose|AskQuestion|cloud_base_branch|run_in_background:|environment: "cloud"|cursor-team-kit|`\/loop`|Custom Mode|docs\/harness\/[\w-]+\.md|claude-opus-5-|gemini-4-/,
+      /\.cursor\/|agent-transcripts\/|`Task`|\bTask subagent|generalPurpose|AskQuestion|cloud_base_branch|run_in_background:|environment: "cloud"|cursor-team-kit|`\/loop`|Custom Mode|root agent's store|described in the adapter|docs\/harness\/[\w-]+\.md|claude-opus-5-|gemini-4-/,
     );
     if (unmapped)
       throw Error(

@@ -4,13 +4,13 @@
       "label": "选择并执行适合当前任务的工程流程",
       "example": "先复现购物车扣减异常，再修复",
       "impact": "取决于工作流",
-      "source": "c842bc708633b4a79930232bd53723dd3c223e0abbf87cfc8938b2716cacf279"
+      "source": "f3e2db87502f05d0f96907c1ffc9f53cd1421abe281b4e83aea17f5883873026"
     },
     "poteto-help": {
       "label": "从当前任务推荐技能和使用方法",
       "example": "怎样定位慢查询",
       "impact": "读取说明",
-      "source": "b5f2ed041a6a9954637bd6b5e3d6c51a5af5a22f02bf012e914ec5646846f8c2"
+      "source": "179a3fdc85b81530e4541457c7f1d68bcc6492696d516e21e76eebfb68169554"
     },
     "setup-pstack": {
       "label": "设置各角色模型和推理预算",
@@ -58,13 +58,13 @@
       "label": "汇总本次对话的进展与待定项",
       "example": "离开期间有什么变化",
       "impact": "当前对话",
-      "source": "744ec1f8ba33c9d57d94e5a601c8697ac41dd668d839ab78593eba8b1f4fe463"
+      "source": "9e39f1de0b1c0643aff62c964d560124c14fe8b893054433bbc679286aa000d7"
     },
     "ketchup-video": {
       "label": "将阶段进展制作成带字幕的短片",
       "example": "给评审录一段摘要",
       "impact": "媒体工具，写文件",
-      "source": "8f9467964c521d5c84dc4f08642874035a3cc897dec129c2026739533fb86001"
+      "source": "f409f37758dc8efc57c5bff2228eafae69ed20e76f6c986224d1d796375fcf9b"
     },
     "blast-radius": {
       "label": "用运行证据检查变更影响范围",
@@ -124,7 +124,7 @@
       "label": "用自动检查替代冗余说明",
       "example": "精简重复的开发约束",
       "impact": "对照测试，可能改文档",
-      "source": "82a0959acfffb609c10360bcfbb4d12f4a956c5e7592cffd83bcae23edea2e4a"
+      "source": "a0a32492f51219e4967fc11a636cfc58a5907646cd1391e29a1fd1a61cf03844"
     },
     "teach": {
       "label": "结合实现与历史讲解一个子系统",
@@ -154,7 +154,7 @@
       "label": "检查 TypeScript 类型边界",
       "example": "消除接口中的隐式 any",
       "impact": "代码与类型检查",
-      "source": "4c9ff2431dd485e481bddc4214b966921cc1371b502d8c599eab96e3a9ab658d"
+      "source": "96090cd12aea7cd1a1f29359b6d26168efb418d63419d8b854d32e58ac3e1a4e"
     },
     "figure-it-out": {
       "label": "为新任务设计可审计的工作流",
@@ -166,13 +166,13 @@
       "label": "记录可复核的决策依据",
       "example": "记录方案和取舍",
       "impact": "写 TSV",
-      "source": "9ab62e806a4e054f7d49646024a01c77c51248068b655fb0c0814b16f86c606c"
+      "source": "e51d05e1c6d9637d16abab7ed7342781925efa98e3837f40e3d08dfeb36dc153"
     },
     "create-verification-skill": {
       "label": "创建应用行为验证技能",
       "example": "自动验证结账路径",
       "impact": "写技能和运行测试",
-      "source": "6f0fe8d946a9646fcd41c142602f4360df0138e3e9980d4c0b789906fdfafbd1"
+      "source": "79f4143484d8a556a29bd42fc239930055353446355be6739376ab1bae92a129"
     },
     "maintain-verification-skill": {
       "label": "校正过时的验证技能",
@@ -184,7 +184,7 @@
       "label": "为关键性质创建形式化验证",
       "example": "证明状态不会倒退",
       "impact": "视任务需要 TLC 或 Lean",
-      "source": "176a84732fc73664f2ea1b23530d2ef4648894bb027b6e3acced3f98ac16d7ad"
+      "source": "32eada1ef943ca6768e1012260a868fc65c39fb4189c5060f187f318aec78011"
     },
     "maintain-formal-verification-skill": {
       "label": "随实现更新形式化验证",
@@ -196,7 +196,7 @@
       "label": "绘制事件与状态迁移图",
       "example": "画订单状态图",
       "impact": "输出 Mermaid",
-      "source": "c5dc4966f9037c07190f2c6ed9d5a716c937f84b80da15a21fc78c8a38acb2ea"
+      "source": "3248d1fd62c5018ec720d021ee9f2c310af9ebe68e09323e6c3dbaf52dbc1abd"
     },
     "unslop": {
       "label": "精简重复和空泛表达",
@@ -256,7 +256,7 @@
       "label": "追溯指标的计算依据",
       "example": "这个百分比如何得到",
       "impact": "读数据",
-      "source": "fe299baf344103ff1fdeafcbd02430b9ee2b76d6d4f81cf750de2a43c2c0d23e"
+      "source": "1951ad7a4e3d7746706e7a9f8e20a245478e09329b72bfdaa6bdf839bc41fec6"
     },
     "principle-fix-root-causes": {
       "label": "定位根因和复发条件",
@@ -438,7 +438,7 @@
       "label": "跟进评审与 CI",
       "example": "跟踪当前 PR",
       "impact": "读 PR，可选 Bun 监控，推送另授权",
-      "source": "06fed1fa997c8899d7365fb0f21c0177084fcb8d0561841d2eca753660f63a85"
+      "source": "d01380df1933a72d1f5c66f33d9ba483dbe16241f0bf4dc6759a1c3b9de4d200"
     },
     "shipping": {
       "label": "独立验证后交付",

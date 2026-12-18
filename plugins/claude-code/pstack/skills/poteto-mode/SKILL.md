@@ -17,7 +17,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that require explicit selection, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -75,7 +75,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it.** Proceed with reversible work within host permissions. Pass scope and permissions to delegates. Investigations are read-only. Obtain separate explicit authorization for each push, PR and merge target, and permission for external actions. Honor existing consent.
 
-**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+**Always pause** for irreversible writes: any force-push (confirm the target and impact separately), deploys, data deletion, customer messages.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
@@ -89,7 +89,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 Use `architecture` for design, the playbook line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`) for code, `judgment and prose` for writing and judgment, and `swarm workers` for mechanical edits. Routed panels keep their own role lines and counts. Independent agents on one model do not count as different vendors.
 
-**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `/pstack:setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Use the `swarm workers` line for verification. If a choice is rejected, report it, try the calling skill's fallback or the nearest supported choice in the same family, then inherit. Never retry a rejected model.
+**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `/pstack:setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Use the `swarm workers` line for verification. If a choice is rejected, report it and inherit the host default. Never retry a rejected model.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 

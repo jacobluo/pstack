@@ -11,18 +11,21 @@ export const git = (...args) => exec("git", args).trimEnd();
 export const blob = (ref, path) => exec("git", ["show", ref + ":" + path]);
 export const sha = (file) =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
-export const outputs = [
+export const generatedDocs = [
   "README.md",
   "README.en.md",
+  "docs/skills.md",
+  "docs/playbooks.md",
+  "docs/translation-queue.md",
+  "docs/skill-portability.md",
+];
+export const outputs = [
+  ...generatedDocs,
   "CHANGELOG.md",
   "upstream.lock.json",
   "package.json",
   "package-lock.json",
   "adapters/zh.json",
-  "docs/skills.md",
-  "docs/playbooks.md",
-  "docs/translation-queue.md",
-  "docs/skill-portability.md",
 ];
 export const roots = [
   "plugins/codex/pstack",

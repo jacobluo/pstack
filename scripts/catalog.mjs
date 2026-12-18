@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { parse } from "yaml";
 import { files, digest, read, write, json } from "./files.mjs";
 export const hash = (data) => createHash("sha256").update(data).digest("hex");
@@ -19,12 +19,17 @@ export function inventory(root = "upstream/pstack") {
   function translationSource(path, text) {
     const normalized = text.replace(/^name: .*$/m, "");
     const targets = new Set();
-    for (const m of text.matchAll(/\]\(([^)#?\s]+)|`(references\/[^\s`]+)`/g)) {
+    for (const m of text.matchAll(
+      /\]\(([^)#?\s]+)|`(?:(?:Read )?<path>\/)?((?:[.\w-]+\/)*[.\w-]+(?:\/|\.[\w-]+))(?=[\s`])/g,
+    )) {
       const ref = m[1] || m[2];
       if (ref.includes(":")) continue;
       const target = join(dirname(path), ref);
       for (const f of snapshot)
-        if (f === target || (target.endsWith("/") && f.startsWith(target)))
+        if (
+          f !== path &&
+          (f === target || (target.endsWith("/") && f.startsWith(target)))
+        )
           targets.add(f);
     }
     if (!targets.size) return hash(normalized);
@@ -33,7 +38,10 @@ export function inventory(root = "upstream/pstack") {
         normalized,
         ...[...targets]
           .sort()
-          .map((file) => [file, hash(read(join(root, file)))]),
+          .map((file) => [
+            relative(dirname(path), file),
+            hash(read(join(root, file))),
+          ]),
       ]),
     );
   }

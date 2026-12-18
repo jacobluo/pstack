@@ -1,3 +1,4 @@
+import { generatedDocs } from "./transfer.mjs";
 import { files, read, json, digest } from "./files.mjs";
 import { join, resolve, dirname, sep } from "node:path";
 import {
@@ -37,14 +38,7 @@ try {
   execFileSync(process.execPath, ["scripts/build.mjs", reference], {
     stdio: "inherit",
   });
-  for (const file of [
-    "docs/skills.md",
-    "docs/playbooks.md",
-    "docs/translation-queue.md",
-    "docs/skill-portability.md",
-    "README.md",
-    "README.en.md",
-  ]) {
+  for (const file of generatedDocs) {
     if (read(join(reference, file)) !== read(join(root, file)))
       errors.push("Generated content differs: " + file);
   }

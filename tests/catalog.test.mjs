@@ -112,6 +112,10 @@ test("unsafe capabilities, implicit triggers, broken references and missing prot
 test("an exact rename keeps the original Chinese credit after a later edit, and removes the old entry", (t) => {
   const { path, run, skill } = market(t);
   skill("test-old", "Example");
+  const folder = path("upstream/pstack/skills/test-old");
+  const doc = join(folder, "SKILL.md");
+  write(doc, read(doc) + "[Guide](references/file.md)\n");
+  write(join(folder, "references/file.md"), "unchanged example");
   const dict = json(path("adapters/zh.json"));
   dict.skills["test-old"] = { label: "示例" };
   write(path("adapters/zh.json"), dict);
@@ -177,4 +181,34 @@ test("unmapped host operations block generation even inside a new reference", (t
     "Spawn `Task` with `subagent_type: generalPurpose`.",
   );
   assert.throws(() => run("build"), /future\/references\/details/);
+});
+
+test("worker changes invalidate the referring mode without reprocessing every playbook", (t) => {
+  const { path, run } = market(t);
+  const target = path("upstream/pstack/skills/poteto-mode/worker.md");
+  const labels = path("adapters/zh.json");
+  const dict = json(labels);
+  delete dict.skills["poteto-mode"].source;
+  delete dict.playbooks.babysit.source;
+  write(labels, dict);
+  run("build");
+  const before = read(path("docs/translation-queue.md"));
+  assert.doesNotMatch(before, /技能 poteto-mode ·/);
+  write(target, read(target) + "\nChanged brief\n");
+  run("build");
+  assert.match(
+    read(path("docs/translation-queue.md")),
+    /技能 poteto-mode · 原文变动/,
+  );
+  const first = read(path("docs/translation-queue.md"));
+  assert.doesNotMatch(first, /工作流 babysit ·/);
+  const ref = path(
+    "upstream/pstack/skills/poteto-mode/references/bugbot-triage.md",
+  );
+  write(ref, read(ref) + "\nChanged review note\n");
+  run("build");
+  assert.match(
+    read(path("docs/translation-queue.md")),
+    /工作流 babysit · 原文变动/,
+  );
 });

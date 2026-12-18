@@ -61,24 +61,16 @@ test("native instructions are scoped to the consumers and delegate to the correc
       codex = host === "codex";
     const body = (id) =>
       read(skill(root, id)).split("---\n").slice(2).join("---\n");
-    for (const id of [
-      "poteto-mode",
-      "how",
-      "arena",
-      "swarm",
-      "interrogate",
-      "no-comments",
-      "setup-pstack",
-      "poteto-help",
-      "automate-me",
-    ]) {
-      assert.ok(
-        !/\bTask\b|\bAskQuestion\b|generalPurpose|cloud_base_branch|environment: "|run_in_background:|\.cursor\/|\.mdc\b|claude-opus-|gemini-4-|Custom Mode|cursor-team-kit|described in the adapter/.test(
-          body(id),
-        ),
-        host + " " + id,
-      );
-    }
+    assert.match(
+      body("automate-me"),
+      codex ? /request_user_input/ : /AskUserQuestion/,
+    );
+    assert.match(
+      body("reflect"),
+      codex ? /\.agents\/skills/ : /\.claude\/skills/,
+    );
+    assert.match(body("interrogate"), codex ? /spawn_agent/ : /Agent/);
+    assert.match(body("maintain-verification-skill"), /separate authorization/);
     assert.match(body("how"), codex ? /spawn_agent/ : /Explore/);
     assert.match(
       body("no-comments"),
@@ -111,7 +103,6 @@ test("native instructions are scoped to the consumers and delegate to the correc
     }
   }
 });
-import { reasons } from "../scripts/audit.mjs";
 test("all body differences are accounted for and every skill is audited", () => {
   const table = read("docs/skill-portability.md");
   for (const name of names) {
@@ -121,10 +112,29 @@ test("all body differences are accounted for and every skill is audited", () => 
         ? "原样"
         : "转换",
     );
-    if (status.includes("转换")) assert.ok(Object.hasOwn(reasons, name), name);
-    assert.ok(
-      table.includes("| `" + name + "` | " + status.join(" | ") + " | "),
-      name,
+    const prefix = "| `" + name + "` | " + status.join(" | ") + " | ";
+    const row = table.split("\n").find((line) => line.startsWith(prefix));
+    assert.ok(row?.slice(prefix.length, -1).trim(), name);
+    if (status.includes("转换"))
+      assert.doesNotMatch(row, /检查构建差异|无平台专用操作/);
+  }
+});
+test("preserve PR tool order, force-push consent, host model defaults and repository selection", () => {
+  for (const host of hosts) {
+    const base = "plugins/" + host + "/pstack/skills/";
+    const book = (id) => read(base + "poteto-mode/playbooks/" + id + ".md");
+    assert.match(
+      book("opening-a-pr"),
+      /through the run's PR tool.*Without one, use `gh pr create`/,
     );
+    for (const id of ["shipping", "autopilot-full"])
+      assert.match(book(id), /separate confirmation.*force-push/);
+    assert.doesNotMatch(book("autopilot-full"), /root agent's store/);
+    assert.match(
+      read(base + "automate-me/SKILL.md"),
+      /separate explicit authorization/,
+    );
+    assert.match(book("worktree-cleanup"), /<absolute-repository>/);
+    assert.match(read(base + "arena/SKILL.md"), /three independent inherited/);
   }
 });

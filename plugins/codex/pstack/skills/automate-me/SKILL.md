@@ -81,7 +81,7 @@ Show the draft to the user and take feedback. Expect multiple iterations. Cut ru
 
 ### 6. Land it
 
-Work in a worktree off main. Commit and open a PR. Don't push to main directly.
+For a project skill, work in a worktree off main and commit. Push and open a PR only with separate explicit authorization for each target. Keep personal skills local. Don't push to main directly.
 
 ## Guardrails
 

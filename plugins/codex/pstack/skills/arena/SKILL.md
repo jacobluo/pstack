@@ -14,7 +14,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`). Default to three available diverse models when possible, otherwise use independent inherited seats. For `auto` or `inherit-parent` omit the model. Replace a rejected choice within its family or drop the seat, keep at least two runners, and report any fallback or lack of diversity. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **poteto-mode** skill.
+3. Pick the runners from the `arena runners` line in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`). Default to three independent inherited seats. Use one seat per configured entry. For `auto` or `inherit-parent` omit the model. Inherit for rejected choices, keep at least two runners, and report any fallback or lack of diversity. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **poteto-mode** skill.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -25,7 +25,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`). Use the first available model from another vendor. Skip inherited entries. If the parent's vendor is unknown, use the first explicit model and disclose the unchecked vendor. Try a supported same-family substitute before the next entry. Report a skipped judge if none qualifies. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`). Use the first available model from another vendor. Skip inherited entries. If the parent's vendor is unknown, use the first explicit model and disclose the unchecked vendor. Skip unavailable choices and report them. Report a skipped judge if none qualifies. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
