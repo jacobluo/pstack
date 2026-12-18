@@ -38,7 +38,11 @@ export async function publish(api, { sha, tag, notes }) {
   };
   const getTag = async () => {
     const ref = await optional(api, "git/ref/tags/" + tag);
-    if (ref && (ref.object.type !== "commit" || ref.object.sha !== sha))
+    const target =
+      ref?.object.type === "tag"
+        ? (await api.get("git/tags/" + ref.object.sha)).object
+        : ref?.object;
+    if (ref && (target?.type !== "commit" || target.sha !== sha))
       throw Error("Tag conflict " + tag);
     return ref;
   };

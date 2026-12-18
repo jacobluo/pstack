@@ -84,3 +84,26 @@ test("release respects maintainer blockers and notes below the generated changel
     releaseEntry(entry.replace("人工说明", "禁止发布"), "0.2.0"),
   );
 });
+test("annotated release tags resolve to the verified commit and concurrent reruns do not republish", async () => {
+  const tag = "v0.2.0";
+  let subject = sha;
+  const api = {
+    get: async (path) => {
+      if (path === "git/ref/heads/main") return { object: { sha } };
+      if (path === "git/ref/tags/" + tag)
+        return { object: { type: "tag", sha: other } };
+      if (path === "git/tags/" + other)
+        return { object: { type: "commit", sha: subject } };
+      if (path === "releases/tags/" + tag)
+        return { tag_name: tag, draft: false, prerelease: false };
+      throw Error(path);
+    },
+    post: async () => {
+      throw Error("unexpected write");
+    },
+  };
+  const rerun = () => publish(api, { sha, tag, notes: "existing" });
+  await Promise.all([rerun(), rerun()]);
+  subject = other;
+  await assert.rejects(rerun(), /Tag conflict/);
+});

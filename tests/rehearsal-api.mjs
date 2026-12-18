@@ -14,6 +14,7 @@ globalThis.fetch = async (url, options) => {
     if (options.method !== "GET") writeFileSync(store, JSON.stringify(state));
     return Response.json(value);
   };
+  if (path === "releases") return result(state.releases || []);
   if (path === "pulls") {
     if (options.method === "GET") {
       if (pr?.state === "open")

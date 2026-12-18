@@ -45,4 +45,4 @@ node --input-type=module -e 'import { inventory } from "./scripts/catalog.mjs"; 
 
 ## 本地复验
 
-从干净克隆安装依赖和两个 CLI。运行 `node scripts/verify.mjs`。再运行 `node tests/rehearse.mjs`，在临时 Git 远端和受控 API 中演练连续刷新和接管。该演练使用已提交的 HEAD，不连生产仓库。真实模型、桌面界面及正式发版单列验收。
+从干净克隆安装依赖和两个 CLI。运行 `node scripts/verify.mjs`。再运行 `node tests/rehearse.mjs`，在临时 Git 远端和受控 API 中演练连续刷新和接管。运行 `node tests/rehearse.mjs --rollback` 复验撤回、合并和跨版本回滚。这两项演练使用已提交的 HEAD，不连生产仓库。真实模型、桌面界面及正式发版单列验收。

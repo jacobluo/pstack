@@ -108,49 +108,94 @@ try {
   );
   cycle("check", "clean");
   const doc = join(upstream, "pstack/README.md");
-  for (const note of ["one", "two"]) {
-    appendFileSync(doc, "\n" + note + "\n");
+  if (process.argv.includes("--rollback")) {
+    assert.equal(git(market, "remote", "get-url", "origin"), remote);
+    const original = git(upstream, "rev-parse", "HEAD");
+    appendFileSync(doc, "\nfirst\n");
     commit(upstream);
-    assert.equal(cycle("sync", "propose").version, "0.1.1");
-  }
-  cycle("sync", "current");
-  for (let i = 1; i <= 5; i++)
-    write(
-      join(upstream, "pstack/skills/new-" + i + "/SKILL.md"),
-      "---\nname: new-" +
-        i +
-        "\ndescription: New workflow " +
-        i +
-        "\ndisable-model-invocation: true\n---\n# Guide\n",
+    const rev = git(upstream, "rev-parse", "HEAD");
+    const tree = git(upstream, "rev-parse", "HEAD:pstack");
+    cycle("retry", "propose", { TARGET: tree });
+    git(upstream, "restore", "--source=" + original, "pstack");
+    commit(upstream);
+    cycle("sync", "withdraw");
+    assert.equal(json(store).pulls[0].state, "closed");
+    git(upstream, "restore", "--source=" + rev, "pstack");
+    commit(upstream);
+    cycle("sync", "propose");
+    function merge() {
+      const objs = json(store);
+      objs.pulls[0].state = "closed";
+      objs.pulls[0].merged_at = "2026-12-18T08:00:00Z";
+      write(store, objs);
+      git(market, "fetch", "origin");
+      git(market, "merge", "--ff-only", "origin/" + branch);
+      git(market, "push", "origin", "HEAD:main");
+      console.log("fixture main", git(market, "rev-parse", "HEAD"));
+    }
+    merge();
+    const released = git(market, "rev-parse", "HEAD");
+    git(upstream, "restore", "--source=" + original, "pstack");
+    commit(upstream);
+    assert.ok(cycle("check", "propose").pending);
+    git(upstream, "restore", "--source=" + rev, "pstack");
+    appendFileSync(doc, "\nsecond\n");
+    commit(upstream);
+    assert.equal(cycle("sync", "propose").version, "0.1.2");
+    merge();
+    git(market, "tag", "v0.1.1", released);
+    const objs = json(store);
+    objs.releases = [{ tag_name: "v0.1.1", draft: false, prerelease: false }];
+    write(store, objs);
+    git(upstream, "restore", "--source=" + original, "pstack");
+    commit(upstream);
+    assert.deepEqual(cycle("check", "risk").risk, ["v0.1.1"]);
+    console.log("PASS rollback chain and next batch");
+  } else {
+    for (const note of ["one", "two"]) {
+      appendFileSync(doc, "\n" + note + "\n");
+      commit(upstream);
+      assert.equal(cycle("sync", "propose").version, "0.1.1");
+    }
+    cycle("sync", "current");
+    for (let i = 1; i <= 5; i++)
+      write(
+        join(upstream, "pstack/skills/new-" + i + "/SKILL.md"),
+        "---\nname: new-" +
+          i +
+          "\ndescription: New workflow " +
+          i +
+          "\ndisable-model-invocation: true\n---\n# Guide\n",
+      );
+    commit(upstream);
+    assert.equal(cycle("sync", "propose").version, "0.2.0");
+    const manual = join(dir, "manual");
+    git(dir, "clone", "--branch", branch, remote, manual);
+    const dict = json(join(manual, "adapters/zh.json"));
+    dict.skills["new-1"] = { label: "追加翻译" };
+    write(join(manual, "adapters/zh.json"), dict);
+    git(manual, "commit", "-am", "manual translation");
+    git(manual, "push", "origin", branch);
+    cycle("sync", "pause");
+    cycle("resume", "propose", { EXPECTED: git(manual, "rev-parse", "HEAD") });
+    const result = json(store);
+    assert.equal(result.pulls.length, 1);
+    assert.equal(
+      result.comments.filter((c) => c.path.startsWith("issues/")).length,
+      1,
     );
-  commit(upstream);
-  assert.equal(cycle("sync", "propose").version, "0.2.0");
-  const manual = join(dir, "manual");
-  git(dir, "clone", "--branch", branch, remote, manual);
-  const dict = json(join(manual, "adapters/zh.json"));
-  dict.skills["new-1"] = { label: "追加翻译" };
-  write(join(manual, "adapters/zh.json"), dict);
-  git(manual, "commit", "-am", "manual translation");
-  git(manual, "push", "origin", branch);
-  cycle("sync", "pause");
-  cycle("resume", "propose", { EXPECTED: git(manual, "rev-parse", "HEAD") });
-  const result = json(store);
-  assert.equal(result.pulls.length, 1);
-  assert.equal(
-    result.comments.filter((c) => c.path.startsWith("issues/")).length,
-    1,
-  );
-  assert.match(
-    git(dir, "--git-dir=" + remote, "show", branch + ":docs/skills.md"),
-    /追加翻译/,
-  );
-  result.pulls[0].state = "closed";
-  write(store, result);
-  cycle("sync", "skip");
-  console.log(
-    "PASS",
-    git(dir, "--git-dir=" + remote, "log", branch, "--oneline", "-7"),
-  );
+    assert.match(
+      git(dir, "--git-dir=" + remote, "show", branch + ":docs/skills.md"),
+      /追加翻译/,
+    );
+    result.pulls[0].state = "closed";
+    write(store, result);
+    cycle("sync", "skip");
+    console.log(
+      "PASS",
+      git(dir, "--git-dir=" + remote, "log", branch, "--oneline", "-7"),
+    );
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
