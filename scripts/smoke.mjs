@@ -125,6 +125,20 @@ try {
       const { probe } = await import("./probe.mjs");
       for (const name of ["tdd", "poteto-mode"])
         await probe(host, env, cache, name);
+      if (codex) {
+        const register = join(cache, "docs/harness/codex/register-agents.mjs");
+        const agents = join(env.CODEX_HOME, "agents");
+        execFileSync(process.execPath, [register, "install", "--dir", agents], {
+          env,
+        });
+        await probe(host, env, cache, "registered agents", true);
+        execFileSync(process.execPath, [register, "remove", "--dir", agents], {
+          env,
+        });
+      } else {
+        for (const name of ["poteto-agent", "comment-sicko"])
+          await probe(host, env, cache, name, true);
+      }
     }
     if (!codex) {
       cli(host, "disable", id);

@@ -2,9 +2,17 @@
 
 ## 构建期移植回归
 
-2026-12-18 在 macOS 的隔离配置中使用 Codex CLI 0.144.5 和 Claude Code 2.1.199，均从本地市场安装、升级、离线检查缓存、卸载并重装。Claude Code 另测 strict 校验及停用、启用。
+2026-12-18 在本地提交 `fc41cb2`、上游 0.15.51 上复测。macOS 隔离配置中使用 Codex CLI 0.144.5 和 Claude Code 2.1.199，均从本地市场安装、升级、离线检查缓存、卸载并重装。Claude Code 另测 strict 校验及停用、启用。
 
-用 `node scripts/smoke.mjs runtime` 运行两端客户端，模型端点仅监听本机回环地址。分别调用原样入口 tdd 与转换入口 poteto-mode，检查请求包含已安装的完整技能正文和测试参数。模拟端点只返回 OK。此轮没有调用真实模型，也未验证云代理、跨厂商评审、长时调度或图形界面。
+用 `node scripts/smoke.mjs runtime` 运行两端客户端，模型端点仅监听本机回环地址。分别调用原样入口 tdd 与转换入口 poteto-mode，检查请求包含已安装的完整技能正文和测试参数。模拟端点还请求了 Codex 的工具元数据，最终只返回 OK。
+
+- Codex 在临时配置中安装两个 TOML，工具发现结果中同时出现 `spawn_agent`、`poteto-agent` 和 `comment-sicko`，测试结束后移除注册。
+- Claude Code 分别通过 `--agent pstack:poteto-agent` 和 `--agent pstack:comment-sicko` 启动，系统消息包含对应角色的完整指令。
+- 本轮验证到角色发现和指令加载。没有调用真实模型、执行子代理任务或验证云代理、跨厂商评审、长时调度及图形界面。
+
+`node scripts/verify.mjs` 的九个阶段全部通过，包括 40 项自动化测试。两端均有 41/60 个入口、8/22 个工作流、6/8 个技能 Markdown 参考文件和 1/2 个 Markdown 角色与快照逐字节一致。另从非仓库目录运行两端工作树审计，传入带空格的目标仓库绝对路径和 `-b main`，均解析到目标仓库，未执行删除。
+
+`node tests/rehearse.mjs` 使用临时 Git 仓库和模拟 GitHub API，验证无变化、创建与刷新同一候选、重复同步、上游新增五个技能、人工翻译暂停与恢复、关闭后跳过。未触发 GitHub Actions。
 
 ## v0.1.0 候选版历史记录
 

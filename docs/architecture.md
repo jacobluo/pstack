@@ -22,8 +22,18 @@
 
 主入口保留上游的工作流路由和 worker 启动约定。推送、建 PR、合并按[权限约定](../SECURITY.md)分别授权。保留的上游指南用于说明设计背景，客户端操作以构建后的技能为准。
 
+## 插件之外的技能
+
+上游 0.15.51 的 `skills/` 有 60 个插件入口。[Benny](../upstream/pstack/automations/benny/) 目录还包含下列自动化内部技能。根据[范围约定](../SPEC.md)，只在原始快照保留它们，两端都不注册。
+
+| 内部技能 | 无法直接移植的前提 |
+|---|---|
+| `setup-benny` | 需要 Cursor 项目配置与两个已启用的自动化例程 |
+| `triage-issue-reports` | 需要 Benny 的 Slack 线程事件、项目路由及工单查重和创建权限 |
+| `reproduce-and-fix-issues` | 依赖上一步的工单上下文、应用控制配置和自动化执行环境 |
+
 ## 同步与验证
 
 中文仅用于索引与展示。校对过的条目使用原文及显式引用的摘要。上游变化只触发相关条目复核，已有译文保持原值。详见[增量同步](upstream-sync.md)。
 
-运行 `node scripts/verify.mjs` 检查来源、双端产物和安装。运行 `node scripts/smoke.mjs runtime` 可在隔离配置中复测真实客户端传给本地模拟模型的内容。该测试检查技能展开和参数传递，无法评价模型是否遵循工作流。
+运行 `node scripts/verify.mjs` 检查来源、双端产物和安装。运行 `node scripts/smoke.mjs runtime` 可在隔离配置中复测真实客户端传给本地模拟模型的内容。该测试检查技能展开、参数传递、Codex 角色发现和 Claude Code 角色指令加载，无法评价模型是否遵循工作流。
