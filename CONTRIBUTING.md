@@ -1,6 +1,6 @@
 # 参与开发
 
-建议使用 Node.js 24.22 以上的 24.x 版本、npm、Git 和两个客户端。首次执行 `npm ci --ignore-scripts`。修改平台差异时编辑 adapters 和 scripts，中文技能说明维护在 docs/skills.md。保持 upstream 快照原样，禁止手改 plugins 产物。
+建议使用 Node.js 24.22 以上的 24.x 版本、npm、Git 和两个客户端。首次执行 `npm ci --ignore-scripts`。修改平台差异时编辑 adapters 和 scripts，中文技能和工作流说明维护在 adapters/zh.json，索引由构建生成。保持 upstream 快照原样，禁止手改 plugins 产物。
 
 先为用户可观察的行为添加测试，再运行以下检查。
 

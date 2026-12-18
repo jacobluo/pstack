@@ -1,21 +1,48 @@
-# 上游更新
+# 维护上游同步和发布
 
-每天北京时间 09:00（UTC 01:00）或在 Actions 手动执行 Check Cursor pstack。GitHub 排队会影响实际启动时间。只从 main 运行，串行处理并复用 sync/cursor-pstack 分支和同一个开放 PR。
+[工作流](https://github.com/jacobluo/pstack/actions/workflows/sync.yml) · [同步 PR](https://github.com/jacobluo/pstack/pulls?q=is%3Apr+is%3Aopen+label%3Aupstream-sync) · [故障](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-failure) · [规格](upstream-sync-spec.md) · [验收清单](https://github.com/jacobluo/pstack/issues/2)
 
-本地复核在干净、独立的工作区进行。
+每天北京时间 09:00（UTC 01:00）从 main 运行 sync，GitHub 排队可能延迟。无需开电脑。前提为公开仓库和标准 Ubuntu 托管运行器，候选补丁仅保留一天。工作流只用内置令牌，无翻译服务、模型请求或个人令牌。改用私有仓库、大型运行器或额外存储前重新核对[计费](https://docs.github.com/en/billing/concepts/product-billing/github-actions)。
+
+## 日常操作
+
+1. 在 Actions 打开 **Sync Cursor PStack**，点 **Run workflow**，分支选 main。
+2. 按下表选模式。留空的参数不用填。
+3. 点开运行摘要核对 main、快照树、同步分支 HEAD 和动作。没有 PR 时筛选列表为空。绿灯可能是 clean 无变化、current 已有候选、skip 已拒绝、pause 人工接管。只有 write 成功且有对应 PR 才表示已经提议。risk 需检查独立的已发布版本风险工单。
+
+| 模式 | 输入和结果 |
+|---|---|
+| check | 比较上游，不生成或改动远端。复制快照树 SHA 和分支 HEAD 供后续操作 |
+| dry-run | 在临时目录生成候选，逐项检查来源、生成、清单、链接、权限、类型、测试和两个客户端的安装生命周期。无远端写入 |
+| sync | 新内容验证后创建或刷新 sync/cursor-pstack 上的一条 PR。没有变化时跳过推送 |
+| retry | snapshot 填 check 给出的完整快照树 SHA。仅在它仍是上游当前内容时允许重试，包括曾被人工关闭的快照。暂停与验收仍有效 |
+| resume | 先核对差异，expected 填当前同步分支的完整提交 SHA。删除、改名、回滚时 version 填维护者决定的更高版本，如 0.3.0。须重新验收 |
+
+## 审核、补译和恢复
+
+- 查看机器人评论中的来源、版本、候选树、检查和权限风险。审阅实际差异，特别是自动触发、角色工具、脚本、隐私、远程写入和许可证。关键词只提供线索。缺译允许进入审核，未知工具和不兼容结构需要先移植。只有 setup-pstack 可以隐式触发。
+- [待翻译清单](translation-queue.md) 由构建生成。在同步分支上编辑 `adapters/zh.json` 的 skills 或 playbooks 项，填写 label、example、impact。缺失条目可先只填 label。原文变动后核对内容，再用下方命令取得 source，表示已复核。可用本机已授权的 Codex 辅助，禁止提交会话或凭据。
+- 在本地运行 `npm ci --ignore-scripts`、`npm run build` 和 `npm run validate`，检查译文、注册模板及索引。人工接管流程只提交翻译源和 CHANGELOG 自动区之外的说明，交给 resume 重建产物。单独补译的普通开发 PR 则应提交全部生成结果。
+- 人工提交或加 sync-paused 会暂停机器人，移除标签不能替代 resume。对比评论中的机器人提交与当前 HEAD。仅在确认内容后恢复。其他人工改动、两边同时修改、未知分支来源或记录缺失时，保留分支，先人工协调并通过普通 PR 保存需要的改动。不要强推。重新检查基线后再决定是否关闭原候选。人工关闭的快照不会每天重提。
+- 同批从 main 重算版本。普通修复加补丁号，兼容新增升次版本。版本待定只供隔离验收，禁止合并。检查 PR 当前提交的 Verify PStack，若 GitHub 提示则批准运行检查，或对确切分支手动运行 Verify 并核对 HEAD。跳过、取消、待批准和旧提交均不算通过。需要人工合并，合并后默认市场即可获取更新。
 
 ```bash
-npm ci --ignore-scripts
-node scripts/sync-upstream.mjs
-npm run build
-npm run validate
-npm run typecheck
-npm test
-git diff --stat
+node --input-type=module -e 'import { inventory } from "./scripts/catalog.mjs"; console.log(inventory().skills["poteto-help"].source)'
 ```
 
-同步忽略无关目录的变化。生成器标识变更时先人工比较上游生成器，移植适配和测试后更新锁文件。新增技能或工作流需要补齐中文索引，复核数量、触发条件、权限和引用。PR 摘要列出增删、重命名、修改及权限、模型、历史相关差异的文件数。行为统计采用关键词筛选，仍需人工读差异。校验失败时保留已有分支并尝试在现有 PR 标记失败，不发布失败的补丁。
+## 故障处理
 
-检查任务无仓库写权限。通过后另一个任务只向索引应用受限路径的补丁，不运行补丁内的代码。该任务需要内容写入及创建 PR 权限。如果仓库禁止 Actions 创建 PR，由管理员决定是否开启该选项，或为专用自动化身份配置限本仓库的 PSTACK_SYNC_TOKEN。未获授权时保持失败并人工检查分支。不要在检查任务中使用该凭据。
+检查运行摘要和日志。临时网络错误最多再试 3 次，测试或权限错误直接处理。查看 upstream-failure 工单，修复后运行 sync。暂停、跳过和只读预演不关闭故障。若无法写入工单，检查 issues: write。若分支已推送但 PR 创建失败，核实机器人提交记录，再运行 sync。提交来源不明时先人工核对。上游回撤到历史快照时，未合并的纯机器人候选可缩减或关闭，已合并内容需人工审查回滚。已发布内容的风险工单需人工处理，保留所有原标签。
 
-合并前复核提交来源、角色及动作权限、许可证、包内容差异，更新 package.json 和锁文件的本地版本、重新生成并记录 CHANGELOG。默认工作流令牌创建的 PR 可能不会触发额外 CI，合并前核实具体提交的验证结果。禁止自动合并或自动发版。
+管理员在 Settings → Actions → General 保持默认只读，开启允许 Actions 创建和批准 PR 的选项。开关影响全仓库，工作流不批准也不合并。Verify 和同步检查只读。同步写入任务仅获内容和 PR 写权限，核对证据、补丁哈希、允许路径、文件类型和分支预期提交，只对 Git 索引应用补丁。故障任务独立获得 Issue 写权限。变更生成器、脚本或授权规则时，先单独评审适配代码，再更新快照。详细范围见[权限说明](../SECURITY.md)。
+
+## 手动发布与回退
+
+1. 确认变更记录首条标题为当前版本，兼容性问题已处理。等待 main 精确提交的 Verify PStack 成功。
+2. 打开 [Release PStack](https://github.com/jacobluo/pstack/actions/workflows/release.yml)，点 **Run workflow**，选 main，填带 v 的完整标签。只读阶段重新从远程安装两个市场并核对实际提交、版本和缓存内容。
+3. 发布阶段复查验证记录和 main，创建标签与正式发布，逐文件核对 GitHub 归档，再由只读任务复测双端。核对摘要、发布链接与归档 SHA-256。若已发布后检查失败，先确认实际状态，保留标签。相同提交重跑会复验，缺 Release 时补齐。同名异提交会停止。
+4. 需回退时，检出历史标签到独立目录，按 README 添加本地市场并重新安装。面向用户的修复应走新 PR 和新版本。不要移动既有标签。
+
+## 本地复验
+
+从干净克隆安装依赖和两个 CLI。运行 `node scripts/verify.mjs`。再运行 `node tests/rehearse.mjs`，在临时 Git 远端和受控 API 中演练连续刷新和接管。该演练使用已提交的 HEAD，不连生产仓库。真实模型、桌面界面及正式发版单列验收。
