@@ -135,19 +135,36 @@ test("an exact rename keeps the original Chinese credit after a later edit, and 
   assert.match(read(path("docs/translation-queue.md")), /new-tdd.*复核/);
 });
 test("review direct dependencies once, without invalidating unrelated translations or outputs", (t) => {
-  const { path, run } = market(t);
+  const { path, run, skill } = market(t);
+  skill("dependent");
+  skill("unrelated");
+  skill("already-pending");
+  const entry = path("upstream/pstack/skills/dependent/SKILL.md");
+  const ref = join(entry, "../references/plan.md");
+  write(entry, read(entry) + "\n[Plan](references/plan.md)\n");
+  write(ref, "First plan");
+  const labels = path("adapters/zh.json");
+  const translations = json(labels);
+  translations.skills.dependent = { label: "计划" };
+  write(labels, translations);
   run("build");
-  const dict = read(path("adapters/zh.json"));
-  const output = path("plugins/codex/pstack/skills/tdd/SKILL.md");
+  const dict = read(labels);
+  const output = path("plugins/codex/pstack/skills/unrelated/SKILL.md");
   const { mtimeMs } = statSync(output);
-  const ref = path(
-    "upstream/pstack/skills/typescript-best-practices/references/patterns.md",
-  );
-  write(ref, read(ref) + "\nNew example.\n");
+  const queue = () =>
+    read(path("docs/translation-queue.md"))
+      .split("\n")
+      .filter((line) => line.startsWith("- "));
+  const initial = queue();
+  assert.ok(initial.some((line) => line.includes("already-pending")));
+  write(ref, "Revised plan");
   run("build");
-  const pending = read(path("docs/translation-queue.md"));
-  assert.match(pending, /typescript-best-practices.*复核/);
-  assert.equal(pending.match(/^- /gm)?.length, 1);
+  const pending = queue();
+  assert.deepEqual(
+    pending.filter((line) => !initial.includes(line)),
+    ["- 技能 dependent · 原文变动，复核译文"],
+  );
+  assert.ok(initial.every((line) => pending.includes(line)));
   assert.equal(read(path("adapters/zh.json")), dict);
   assert.equal(statSync(output).mtimeMs, mtimeMs);
   run("validate");
