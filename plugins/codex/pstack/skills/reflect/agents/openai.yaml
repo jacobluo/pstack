@@ -1,0 +1,5 @@
+interface:
+  display_name: "reflect"
+  short_description: "把经验转为可复用的改进"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "setup-pstack"
+  short_description: "设置各角色模型和推理预算"
+policy:
+  allow_implicit_invocation: true

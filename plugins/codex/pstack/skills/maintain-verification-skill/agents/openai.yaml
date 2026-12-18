@@ -1,0 +1,5 @@
+interface:
+  display_name: "maintain-verification-skill"
+  short_description: "校正过时的验证技能"
+policy:
+  allow_implicit_invocation: false

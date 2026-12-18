@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-explain-the-number"
+  short_description: "追溯指标的计算依据"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,116 @@
+name: Check Cursor pstack
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+concurrency:
+  group: pstack-upstream
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run validate
+      - id: compare
+        run: |
+          node scripts/sync-upstream.mjs
+          if ! git diff --quiet -- upstream.lock.json; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.compare.outputs.changed == 'true'
+        run: |
+          npm run build
+          npm run validate
+          npm run typecheck
+          npm test
+          git add -f -- upstream/pstack upstream.lock.json plugins/codex/pstack plugins/claude-code/pstack
+          git diff --cached --binary --full-index --no-renames > "$RUNNER_TEMP/sync.patch"
+      - uses: actions/upload-artifact@v4
+        if: steps.compare.outputs.changed == 'true'
+        with:
+          name: reviewed-input
+          path: ${{ runner.temp }}/sync.patch
+          retention-days: 1
+  propose:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-input
+          path: ${{ runner.temp }}
+      - name: Apply only allowed data paths without executing downloaded code
+        run: |
+          git apply --cached --whitespace=nowarn "$RUNNER_TEMP/sync.patch"
+          python3 - <<'PY'
+          import subprocess
+          files = subprocess.check_output(['git','diff','--cached','--no-renames','--name-only','-z']).split(b'\0')[:-1]
+          for path in files:
+              parts = path.lower().split(b'/')
+              if path != b'upstream.lock.json' and not path.startswith((b'upstream/pstack/',b'plugins/codex/pstack/',b'plugins/claude-code/pstack/')):
+                  raise ValueError('Unapproved path')
+              if any(part in (b'.git',b'.gitattributes') for part in parts):
+                  raise ValueError('Git metadata is forbidden')
+          for entry in subprocess.check_output(['git','ls-files','-s','-z']).split(b'\0')[:-1]:
+              if not entry.startswith((b'100644 ',b'100755 ')):
+                  raise ValueError('Expected a regular file')
+          PY
+      - name: Create or update one human-reviewed PR
+        env:
+          GH_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
+        run: |
+          branch=sync/cursor-pstack
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          tree=$(git write-tree)
+          parents=(-p HEAD)
+          if git rev-parse --verify -q "origin/$branch" >/dev/null; then
+            if test "$(git rev-parse "origin/$branch^{tree}")" = "$tree"; then
+              commit=$(git rev-parse "origin/$branch")
+            else
+              parents+=(-p "origin/$branch")
+            fi
+          fi
+          if test -z "${commit:-}"; then
+            commit=$(git commit-tree "$tree" "${parents[@]}" -m 'chore: sync Cursor pstack')
+            git push origin "$commit:refs/heads/$branch"
+          fi
+          {
+            echo 'Upstream snapshot and generated packages. Review skill changes, model defaults, permissions, and version bump before merging.'
+            echo "Build, reproducibility, type and fixture checks passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo '~~~'
+            git diff --cached --stat -- upstream/pstack | tail -100
+            git diff --cached -- upstream.lock.json
+            echo '~~~'
+          } > "$RUNNER_TEMP/summary.md"
+          number=$(gh pr list --state open --head "$branch" --base main --json number --jq '.[0].number // empty')
+          if test -n "$number"; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/summary.md"
+          else
+            gh pr create --base main --head "$branch" --title 'Sync Cursor pstack' --body-file "$RUNNER_TEMP/summary.md"
+          fi

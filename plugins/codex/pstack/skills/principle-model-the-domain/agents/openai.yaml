@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-model-the-domain"
+  short_description: "统一领域概念及表达"
+policy:
+  allow_implicit_invocation: false

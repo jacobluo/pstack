@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-redesign-from-first-principles"
+  short_description: "从基本约束重建设计"
+policy:
+  allow_implicit_invocation: false

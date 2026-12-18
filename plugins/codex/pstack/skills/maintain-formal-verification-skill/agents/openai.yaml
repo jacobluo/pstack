@@ -1,0 +1,5 @@
+interface:
+  display_name: "maintain-formal-verification-skill"
+  short_description: "随实现更新形式化验证"
+policy:
+  allow_implicit_invocation: false

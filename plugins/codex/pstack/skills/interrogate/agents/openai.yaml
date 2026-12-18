@@ -1,0 +1,5 @@
+interface:
+  display_name: "interrogate"
+  short_description: "独立复核差异并复现问题"
+policy:
+  allow_implicit_invocation: false

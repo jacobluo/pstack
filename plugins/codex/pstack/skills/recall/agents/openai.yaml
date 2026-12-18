@@ -1,0 +1,5 @@
+interface:
+  display_name: "recall"
+  short_description: "从当前项目历史找回工作上下文"
+policy:
+  allow_implicit_invocation: false

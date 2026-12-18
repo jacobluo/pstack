@@ -1,0 +1,5 @@
+interface:
+  display_name: "statechart"
+  short_description: "绘制事件与状态迁移图"
+policy:
+  allow_implicit_invocation: false

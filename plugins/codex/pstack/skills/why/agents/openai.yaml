@@ -1,0 +1,5 @@
+interface:
+  display_name: "why"
+  short_description: "从历史记录还原设计原因"
+policy:
+  allow_implicit_invocation: false

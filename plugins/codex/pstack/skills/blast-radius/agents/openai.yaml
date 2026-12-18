@@ -1,0 +1,5 @@
+interface:
+  display_name: "blast-radius"
+  short_description: "用运行证据检查变更影响范围"
+policy:
+  allow_implicit_invocation: false

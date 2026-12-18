@@ -1,0 +1,5 @@
+interface:
+  display_name: "figure-it-out"
+  short_description: "为新任务设计可审计的工作流"
+policy:
+  allow_implicit_invocation: false

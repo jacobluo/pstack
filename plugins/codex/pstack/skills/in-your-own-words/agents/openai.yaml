@@ -1,0 +1,5 @@
+interface:
+  display_name: "in-your-own-words"
+  short_description: "复述目标并对齐理解"
+policy:
+  allow_implicit_invocation: false

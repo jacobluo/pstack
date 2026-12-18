@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-never-block-on-the-human"
+  short_description: "找出等待确认时可独立完成的工作"
+policy:
+  allow_implicit_invocation: false

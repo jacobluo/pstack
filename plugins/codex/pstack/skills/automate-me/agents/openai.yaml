@@ -1,0 +1,5 @@
+interface:
+  display_name: "automate-me"
+  short_description: "从工作习惯提炼个人技能"
+policy:
+  allow_implicit_invocation: false

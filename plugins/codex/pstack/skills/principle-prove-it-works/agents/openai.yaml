@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-prove-it-works"
+  short_description: "检查运行证据是否充分"
+policy:
+  allow_implicit_invocation: false

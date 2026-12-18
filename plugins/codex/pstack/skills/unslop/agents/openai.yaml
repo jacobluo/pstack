@@ -1,0 +1,5 @@
+interface:
+  display_name: "unslop"
+  short_description: "精简重复和空泛表达"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,11 @@
+{
+  "name": "pstack",
+  "version": "0.1.0",
+  "description": "在 Codex 与 Claude Code 中使用 pstack 的工程工作流，完成架构设计、缺陷复现、测试驱动开发和独立评审。",
+  "author": {
+    "name": "jacobluo"
+  },
+  "homepage": "https://github.com/jacobluo/pstack",
+  "repository": "https://github.com/jacobluo/pstack",
+  "license": "MIT"
+}

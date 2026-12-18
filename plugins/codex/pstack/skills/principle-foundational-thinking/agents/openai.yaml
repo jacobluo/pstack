@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-foundational-thinking"
+  short_description: "从核心数据结构推导方案"
+policy:
+  allow_implicit_invocation: false

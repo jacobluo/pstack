@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-laziness-protocol"
+  short_description: "优先复用或移除多余工作"
+policy:
+  allow_implicit_invocation: false

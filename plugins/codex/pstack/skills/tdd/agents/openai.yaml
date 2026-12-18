@@ -1,0 +1,5 @@
+interface:
+  display_name: "tdd"
+  short_description: "先复现失败再交付修复"
+policy:
+  allow_implicit_invocation: false

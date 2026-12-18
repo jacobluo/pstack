@@ -1,0 +1,5 @@
+interface:
+  display_name: "reframe"
+  short_description: "从现有证据重新界定问题"
+policy:
+  allow_implicit_invocation: false

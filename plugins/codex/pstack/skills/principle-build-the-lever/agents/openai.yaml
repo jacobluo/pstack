@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-build-the-lever"
+  short_description: "把重复步骤做成可复用工具"
+policy:
+  allow_implicit_invocation: false

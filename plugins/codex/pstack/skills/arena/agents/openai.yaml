@@ -1,0 +1,5 @@
+interface:
+  display_name: "arena"
+  short_description: "比较多份独立方案并整合优点"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "ketchup-video"
+  short_description: "将阶段进展制作成带字幕的短片"
+policy:
+  allow_implicit_invocation: false

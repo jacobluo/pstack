@@ -1,0 +1,5 @@
+interface:
+  display_name: "correct"
+  short_description: "找到重复错误的结构性原因"
+policy:
+  allow_implicit_invocation: false

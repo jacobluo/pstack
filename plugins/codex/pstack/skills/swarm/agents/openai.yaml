@@ -1,0 +1,5 @@
+interface:
+  display_name: "swarm"
+  short_description: "并行分派独立子任务并汇总结果"
+policy:
+  allow_implicit_invocation: false

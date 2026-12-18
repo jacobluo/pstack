@@ -1,0 +1,5 @@
+interface:
+  display_name: "how"
+  short_description: "追踪实现的运行过程"
+policy:
+  allow_implicit_invocation: false

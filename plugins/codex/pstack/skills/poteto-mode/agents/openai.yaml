@@ -1,0 +1,5 @@
+interface:
+  display_name: "poteto-mode"
+  short_description: "选择并执行适合当前任务的工程流程"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "teach"
+  short_description: "结合实现与历史讲解一个子系统"
+policy:
+  allow_implicit_invocation: false

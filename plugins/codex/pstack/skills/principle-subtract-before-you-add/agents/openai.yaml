@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-subtract-before-you-add"
+  short_description: "在扩展前检查可删减项"
+policy:
+  allow_implicit_invocation: false

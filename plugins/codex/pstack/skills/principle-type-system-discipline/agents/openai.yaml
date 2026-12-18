@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-type-system-discipline"
+  short_description: "用类型约束非法状态"
+policy:
+  allow_implicit_invocation: false

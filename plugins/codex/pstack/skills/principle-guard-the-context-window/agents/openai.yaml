@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-guard-the-context-window"
+  short_description: "控制输入规模并保留关键上下文"
+policy:
+  allow_implicit_invocation: false

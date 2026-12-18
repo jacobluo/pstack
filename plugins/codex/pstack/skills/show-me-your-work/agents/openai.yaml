@@ -1,0 +1,5 @@
+interface:
+  display_name: "show-me-your-work"
+  short_description: "记录可复核的决策依据"
+policy:
+  allow_implicit_invocation: false

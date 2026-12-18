@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-encode-lessons-in-structure"
+  short_description: "用结构约束防止重复失误"
+policy:
+  allow_implicit_invocation: false

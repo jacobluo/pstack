@@ -1,0 +1,5 @@
+interface:
+  display_name: "make-bot-ui"
+  short_description: "规划带交互控件的机器人界面"
+policy:
+  allow_implicit_invocation: false

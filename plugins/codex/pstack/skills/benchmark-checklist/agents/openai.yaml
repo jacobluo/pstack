@@ -1,0 +1,5 @@
+interface:
+  display_name: "benchmark-checklist"
+  short_description: "审核性能数据和实验口径"
+policy:
+  allow_implicit_invocation: false

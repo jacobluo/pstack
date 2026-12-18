@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-fix-root-causes"
+  short_description: "定位根因和复发条件"
+policy:
+  allow_implicit_invocation: false

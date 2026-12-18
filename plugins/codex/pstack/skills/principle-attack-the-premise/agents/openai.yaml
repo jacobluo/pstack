@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-attack-the-premise"
+  short_description: "检验任务的前提"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-separate-before-serializing-shared-state"
+  short_description: "先隔离共享状态再考虑串行"
+policy:
+  allow_implicit_invocation: false

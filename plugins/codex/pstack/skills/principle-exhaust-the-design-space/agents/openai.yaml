@@ -1,0 +1,5 @@
+interface:
+  display_name: "principle-exhaust-the-design-space"
+  short_description: "系统比较可行设计"
+policy:
+  allow_implicit_invocation: false

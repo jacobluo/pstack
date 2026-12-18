@@ -1,0 +1,14 @@
+{
+  "name": "pstack-plugins",
+  "owner": {
+    "name": "jacobluo"
+  },
+  "description": "PStack Plugins · 在 Codex 与 Claude Code 中使用 pstack 的工程工作流，完成架构设计、缺陷复现、测试驱动开发和独立评审。",
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./plugins/claude-code/pstack",
+      "description": "在 Codex 与 Claude Code 中使用 pstack 的工程工作流，完成架构设计、缺陷复现、测试驱动开发和独立评审。"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+PStack Plugins is an independent community adaptation, not an official Cursor distribution.
+pstack Copyright (c) 2026 Lauren Tan. MIT license included in LICENSE.
+Source: https://github.com/cursor/plugins/tree/main/pstack
+Claude Code workflows and generation rules adapted from cursor/plugins.
+Codex mappings, history and worktree helpers, agent templates and tests adapted from:
+  alainkaiser https://github.com/cursor/plugins/pull/1143
+  jesuisjony https://github.com/cursor/plugins/pull/1518
+Changes include packaging, localization, host-specific model defaults, consent and history scope.

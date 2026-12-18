@@ -1,0 +1,5 @@
+interface:
+  display_name: "ketchup"
+  short_description: "汇总本次对话的进展与待定项"
+policy:
+  allow_implicit_invocation: false

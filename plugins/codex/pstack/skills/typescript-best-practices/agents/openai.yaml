@@ -1,0 +1,5 @@
+interface:
+  display_name: "typescript-best-practices"
+  short_description: "检查 TypeScript 类型边界"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "sharpen"
+  short_description: "把模糊提示改成可验证的任务"
+policy:
+  allow_implicit_invocation: false
