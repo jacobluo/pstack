@@ -83,10 +83,11 @@ function preserve(s) {
     );
   if (paths.some((p) => !["adapters/zh.json", "CHANGELOG.md"].includes(p)))
     throw Error("存在非翻译或变更记录的人工修改，请手动协调后再恢复");
-  if (!r.manual && !paths.length) return false;
+  const manual = Boolean(r.manual || paths.length);
   if (git("rev-parse", r.head + "^{tree}") !== r.tree)
     throw Error("机器人候选摘要不一致");
   for (const path of ["adapters/zh.json", "CHANGELOG.md"]) {
+    if (!manual && path === "CHANGELOG.md") continue;
     const old = blob(r.base, path);
     let text = blob(head, path);
     if (path === "CHANGELOG.md") {
@@ -101,7 +102,7 @@ function preserve(s) {
       throw Error("main 与人工修改冲突 " + path);
     write(path, text);
   }
-  return true;
+  return manual;
 }
 async function prepare() {
   const api = github(),
@@ -121,10 +122,12 @@ async function prepare() {
     index: inventory(),
     lock: json("upstream.lock.json"),
   };
-  const [target, pin = "", ...extra] = (
+  const [target, requestedPin = "", ...extra] = (
     mode === "retry" ? process.env.TARGET || "" : ""
   ).split("@");
   if (extra.length) throw Error("Expected tree or tree@commit");
+  const pin =
+    mode === "resume" && remote.pr ? remote.receipt?.pin || "" : requestedPin;
   await upstream(false, pin, source);
   const lock = json("upstream.lock.json");
   output("snapshot", lock.tree);
@@ -139,6 +142,7 @@ async function prepare() {
     snapshot: lock.tree,
     changed: base.lock.tree !== lock.tree,
     expected: process.env.EXPECTED,
+    versionInput: mode === "resume" ? process.env.VERSION || "" : "",
     target,
     pin,
     ...rollback,

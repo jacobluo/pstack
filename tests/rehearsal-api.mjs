@@ -6,6 +6,11 @@ if (!store || process.env.GITHUB_REPOSITORY !== "fixture/pstack")
   throw Error("Fixture only");
 globalThis.fetch = async (url, options) => {
   const path = new URL(String(url)).pathname.split("/repos/fixture/pstack/")[1];
+  const compared = new URL(String(url)).pathname.match(
+    /^\/repos\/cursor\/plugins\/compare\/([a-f0-9]{40})\.\.\.main$/,
+  );
+  if (compared)
+    return Response.json({ merge_base_commit: { sha: compared[1] } });
   const body = JSON.parse(String(options.body || "{}"));
   const state = JSON.parse(readFileSync(store, "utf8"));
   const { pulls, comments } = state;

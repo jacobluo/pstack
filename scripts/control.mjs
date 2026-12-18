@@ -22,8 +22,15 @@ export function decide(s) {
     return result("pause", "恢复需要当前 PR 和精确 HEAD");
   if ((pr && (!head || receipt?.pr !== pr)) || (head && !receipt))
     return result("pause", "无法核实机器人记录或分支缺失");
+  if (mode === "resume" && s.versionInput && receipt?.snapshot !== snapshot)
+    return result("pause", "批准的快照已变化，请先不带版本号恢复再审核");
+  if (pr && receipt?.pin && receipt.snapshot !== snapshot)
+    return result("pause", "已锁定历史快照，保留人工选择");
+  const mergedTip = !pr && s.merged && head === s.mergedHead;
   if (
-    ((head && receipt?.head !== head) || s.paused || (pr && receipt?.paused)) &&
+    ((head && !mergedTip && receipt?.head !== head) ||
+      s.paused ||
+      (pr && receipt?.paused)) &&
     mode !== "resume"
   )
     return result("pause", "人工提交或暂停标记，保留现状");
@@ -69,6 +76,7 @@ export function unchanged(evidence, current) {
     "pr",
     "paused",
     "receiptId",
+    "mergedHead",
     "rejected",
     "mode",
   ])

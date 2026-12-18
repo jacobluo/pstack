@@ -89,3 +89,37 @@ test("merge retires the previous pause and released reversals stay visible even 
   assert.equal(decision.action, "pause");
   assert.deepEqual(decision.risk, ["v0.1.0"]);
 });
+test("only the exact merged tip can be reused, version consent is tied to the reviewed snapshot", () => {
+  const merged = {
+    ...first,
+    merged: true,
+    receipt: open.receipt,
+    mergedHead: other,
+    head: other,
+  };
+  assert.equal(decide(merged).action, "propose");
+  assert.equal(decide({ ...merged, head: base }).action, "pause");
+  assert.equal(
+    decide({
+      ...open,
+      mode: "resume",
+      snapshot: other,
+      expected: head,
+      versionInput: "1.0.0",
+    }).action,
+    "pause",
+  );
+  assert.equal(
+    decide({ ...open, mode: "resume", expected: head, versionInput: "1.0.0" })
+      .action,
+    "propose",
+  );
+  assert.equal(
+    decide({
+      ...open,
+      receipt: { ...open.receipt, pin: base },
+      snapshot: other,
+    }).action,
+    "pause",
+  );
+});

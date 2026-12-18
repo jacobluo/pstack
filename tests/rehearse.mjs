@@ -108,7 +108,23 @@ try {
   );
   cycle("check", "clean");
   const doc = join(upstream, "pstack/README.md");
-  if (process.argv.includes("--rollback")) {
+  if (process.argv.includes("--pin")) {
+    appendFileSync(doc, "\nHistorical candidate\n");
+    commit(upstream);
+    const pin = git(upstream, "rev-parse", "HEAD"),
+      tree = git(upstream, "rev-parse", "HEAD:pstack");
+    appendFileSync(doc, "\nNewer change\n");
+    commit(upstream);
+    assert.ok(cycle("retry", "propose", { TARGET: tree + "@" + pin }).pending);
+    cycle("sync", "pause");
+    const approved = cycle("resume", "propose", {
+      EXPECTED: git(dir, "--git-dir=" + remote, "rev-parse", branch),
+      VERSION: "0.3.0",
+    });
+    assert.equal(approved.snapshot, tree);
+    assert.equal(approved.version, "0.3.0");
+    console.log("PASS pin", pin, tree);
+  } else if (process.argv.includes("--rollback")) {
     assert.equal(git(market, "remote", "get-url", "origin"), remote);
     const original = git(upstream, "rev-parse", "HEAD");
     appendFileSync(doc, "\nfirst\n");

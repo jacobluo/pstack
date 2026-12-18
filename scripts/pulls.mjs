@@ -59,6 +59,7 @@ export async function observe(api, head) {
     head,
     pr,
     merged,
+    mergedHead: merged ? last.head.sha : "",
     rejected,
     paused,
     receipt,
@@ -75,6 +76,7 @@ function stamp(d, head, pr) {
     pr,
     manual: d.manual || false,
     confirmed: d.confirmed || "",
+    pin: d.pin || "",
   };
 }
 const encode = (s) => marker + JSON.stringify(s) + " -->";

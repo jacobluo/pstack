@@ -15,7 +15,7 @@
 | check | 比较上游，不生成或改动远端。复制快照树 SHA 和分支 HEAD 供后续操作 |
 | dry-run | 在临时目录生成候选，逐项检查来源、生成、清单、链接、权限、类型、测试和两个客户端的安装生命周期。无远端写入 |
 | sync | 新内容验证后创建或刷新 sync/cursor-pstack 上的一条 PR。没有变化时跳过推送 |
-| retry | snapshot 填 check 给出的完整快照树 SHA。可重试当前快照，包括曾被人工关闭的更新。旧快照填 `快照树SHA@上游提交SHA`，两项均使用完整 40 位值。必须能证明该提交属于官方 main 历史。暂停与验收仍有效 |
+| retry | snapshot 填 check 给出的完整快照树 SHA。可重试当前快照，包括曾被人工关闭的更新。旧快照填 `快照树SHA@上游提交SHA`，两项均使用完整 40 位值。必须能证明该提交属于官方 main 历史。历史候选会固定提交，resume 沿用同一快照。常规候选若在批准前漂移，先不填版本号恢复并复审。暂停与验收仍有效 |
 | resume | 先核对差异，expected 填当前同步分支的完整提交 SHA。删除、改名、回滚时 version 填维护者决定的更高版本，如 0.3.0。须重新验收 |
 
 ## 审核、补译和恢复
@@ -45,4 +45,4 @@ node --input-type=module -e 'import { inventory } from "./scripts/catalog.mjs"; 
 
 ## 本地复验
 
-从干净克隆安装依赖和两个 CLI。运行 `node scripts/verify.mjs`。再运行 `node tests/rehearse.mjs`，在临时 Git 远端和受控 API 中演练连续刷新和接管。运行 `node tests/rehearse.mjs --rollback` 复验撤回、合并和跨版本回滚。这两项演练使用已提交的 HEAD，不连生产仓库。真实模型、桌面界面及正式发版单列验收。
+从干净克隆安装依赖和两个 CLI。运行 `node scripts/verify.mjs`。再运行 `node tests/rehearse.mjs`，在临时 Git 远端和受控 API 中演练连续刷新和接管。运行 `node tests/rehearse.mjs --rollback` 复验撤回、合并和跨版本回滚。运行 `node tests/rehearse.mjs --pin` 核对历史快照批准。演练使用已提交的 HEAD，不连生产仓库。真实模型、桌面界面及正式发版单列验收。
