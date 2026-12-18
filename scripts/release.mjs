@@ -81,15 +81,22 @@ export async function publish(api, { sha, tag, notes }) {
   return result;
 }
 export function releaseEntry(text, version) {
-  const entry = text
-    .split(/^## (?=\d+\.\d+\.\d+|版本待定)/m)[1]
-    ?.replace(/<!-- \/?pstack[^>]*-->/g, "")
-    .trim();
-  if (
-    !entry ||
-    entry.split("\n")[0] !== version ||
-    /版本待定|禁止发布|待适配阻断/.test(entry)
-  )
+  // Several snapshots can land before the upstream version advances.
+  const sections = text
+    .split(/^## (?=\d+\.\d+\.\d+|版本待定|兼容性待确认)/m)
+    .slice(1);
+  const notes = [];
+  for (const section of sections) {
+    if (section.split("\n")[0] !== version) break;
+    notes.push(
+      section
+        .slice(version.length)
+        .replace(/<!-- \/?pstack[^>]*-->/g, "")
+        .trim(),
+    );
+  }
+  const entry = [version, ...notes].join("\n\n");
+  if (!notes.length || /版本待定|兼容性待确认|禁止发布|待适配阻断/.test(entry))
     throw Error("Confirm version, compatibility and changelog");
   return entry;
 }
@@ -114,6 +121,7 @@ async function release() {
   if (
     git("rev-parse", sha + ":upstream/pstack") !== lock.tree ||
     digest("upstream/pstack") !== lock.sha256 ||
+    version !== lock.version ||
     json("upstream/pstack/plugin.json").version !== lock.version ||
     lock.repository !== "cursor/plugins"
   )

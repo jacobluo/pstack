@@ -9,7 +9,7 @@
 
 把 [Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) 的工程工作流带到 Codex 和 Claude Code。安装一个插件，按需使用 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色。社区维护，原作者 Lauren Tan。 [English](README.en.md)
 
-**当前版本 0.1.0** · 上游 0.15.51 · [移植审计](docs/skill-portability.md) · [验证记录](docs/compatibility.md) · [来源与贡献](NOTICE)
+**当前版本 0.15.51** · 与锁定的 Cursor pstack 同版 · [移植审计](docs/skill-portability.md) · [验证记录](docs/compatibility.md) · [来源与贡献](NOTICE)
 
 ## 安装
 

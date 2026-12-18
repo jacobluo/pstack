@@ -208,8 +208,10 @@ async function prepare() {
   if (mode === "dry-run" || (mode !== "check" && data.action === "propose")) {
     guard(index);
     if (plan.changed) {
-      if (!plan.pending && git("tag", "--list", "v" + plan.version))
-        throw Error("Existing tag v" + plan.version);
+      if (git("tag", "--list", "v" + plan.version))
+        summary(
+          "标签 v" + plan.version + " 已存在。本次仅同步内容，保留原发布。",
+        );
       applyVersion(plan);
     }
     exec(process.execPath, ["scripts/build.mjs"]);

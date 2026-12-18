@@ -150,3 +150,17 @@ test("native workflows inherit model choices and never bootstrap optional softwa
     );
   }
 });
+test("upstream snapshot, root lock and every installed manifest agree on one version", () => {
+  const version = json("upstream/pstack/plugin.json").version;
+  for (const file of [
+    "upstream.lock.json",
+    "package.json",
+    "package-lock.json",
+    "plugins/claude-code/pstack/plugin.json",
+    "plugins/codex/pstack/plugin.json",
+    "plugins/claude-code/pstack/.claude-plugin/plugin.json",
+    "plugins/codex/pstack/.codex-plugin/plugin.json",
+  ])
+    assert.equal(json(file).version, version, file);
+  assert.equal(json("package-lock.json").packages[""].version, version);
+});

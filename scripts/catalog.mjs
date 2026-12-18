@@ -136,7 +136,7 @@ export function translations(index, dict = json("adapters/zh.json")) {
   }
   return { rows, labels, pending };
 }
-export function generateDocs(out, index, version, upstream) {
+export function generateDocs(out, index, version) {
   const dict = json("adapters/zh.json");
   const { rows, labels, pending } = translations(index, dict);
   write(join(out, "adapters/zh.json"), dict);
@@ -187,8 +187,8 @@ export function generateDocs(out, index, version, upstream) {
     read("README.md")
       .replace(/按需使用 .*?。/, "按需使用 " + summary + "。")
       .replace(
-        /\*\*(?:首版候选|当前版本) .*? · 上游 [\d.]+/,
-        "**当前版本 " + version + "** · 上游 " + upstream,
+        /\*\*(?:首版候选|当前版本) [\d.]+\*\*/,
+        "**当前版本 " + version + "**",
       ),
   );
   put(

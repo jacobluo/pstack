@@ -23,8 +23,7 @@ export function proposal(
 ) {
   const lines = [],
     review = [...risks];
-  let breaking = Boolean(rollback),
-    bumpMinor = false;
+  let breaking = Boolean(rollback);
   const changed = base.lock.tree !== next.lock.tree;
   if (rollback) review.push(rollback);
   for (const [kind, label] of Object.entries(groups)) {
@@ -42,7 +41,6 @@ export function proposal(
     list("删除", removed);
     list("修改", modified);
     if (removed.length) breaking = true;
-    if (added.length) bumpMinor = true;
     if (
       kind === "agents" &&
       (removed.length || modified.length || added.length)
@@ -69,21 +67,13 @@ export function proposal(
         );
     }
   }
-  const [major, minor, patch] = semver(base.version);
-  if (confirmed && (!breaking || compare(confirmed, base.version) <= 0))
-    throw Error(
-      "Version confirmation requires a breaking candidate and higher version",
-    );
+  const version = next.lock.version;
+  semver(version);
+  if (confirmed && (!breaking || confirmed !== version))
+    throw Error("Compatibility confirmation must match upstream " + version);
   const pending = breaking && !confirmed;
-  const version =
-    !changed || pending
-      ? base.version
-      : confirmed ||
-        (bumpMinor ? [major, minor + 1, 0] : [major, minor, patch + 1]).join(
-          ".",
-        );
   const title = pending
-    ? "版本待定（隔离验证 " + version + "，禁止合并或发布）"
+    ? "兼容性待确认（上游 " + version + "，禁止合并或发布）"
     : version;
   const heading =
     "Cursor pstack " +
@@ -97,9 +87,14 @@ export function proposal(
     ")";
   const changes = [
     heading,
+    ...(changed && base.lock.version === version
+      ? ["同版本内容更新，按提交和快照核验。已发布的同名标签保持不变。"]
+      : []),
     ...lines,
     breaking
-      ? "破坏性变化，需人工确认兼容性。"
+      ? pending
+        ? "破坏性变化，需人工确认兼容性。"
+        : "破坏性变化，已确认该快照的兼容性。"
       : "未识别到删除或回滚，仍需人工审查。",
     ...review,
   ];
@@ -120,6 +115,7 @@ export function proposal(
     report,
     changes,
     baseVersion: base.version,
+    baseTree: base.lock.tree,
     tree: next.lock.tree,
     labels: [
       "upstream-sync",
@@ -130,7 +126,8 @@ export function proposal(
   };
 }
 export function changeLog(text, plan) {
-  const prefix = "<!-- pstack from " + plan.baseVersion + " -->",
+  const prefix =
+      "<!-- pstack from " + plan.baseVersion + " at " + plan.baseTree + " -->",
     end = "<!-- /pstack -->";
   const block = [
     prefix,

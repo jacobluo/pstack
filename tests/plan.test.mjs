@@ -1,46 +1,71 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { proposal, changeLog } from "../scripts/plan.mjs";
+import { releaseEntry } from "../scripts/release.mjs";
+
 const skill = (source) => ({ source, content: source, meta: {} });
-const main = {
-  version: "0.1.0",
-  index: { skills: { guide: skill("a") }, playbooks: {}, agents: {} },
-  lock: { tree: "a", version: "0.15.51" },
-};
-const next = (tree, skills) => ({
-  index: { ...main.index, skills },
-  lock: { tree, version: "0.15.51" },
+const snapshot = (tree, version, skills = null) => ({
+  version,
+  index: {
+    skills: skills ?? { guide: skill(tree) },
+    playbooks: {},
+    agents: {},
+  },
+  lock: { tree, version, commit: "revision-" + tree },
 });
-test("one cumulative version and changelog per batch, even when upstream keeps its version", () => {
-  const fix1 = next("b", { guide: skill("b") }),
-    fix2 = next("c", { guide: skill("c") }),
-    added = next("d", { ...fix2.index.skills, extra: skill("d") });
-  const plans = [fix1, fix2, added].map((x) => proposal(main, x));
-  assert.deepEqual(
-    plans.map((p) => p.version),
-    ["0.1.1", "0.1.1", "0.2.0"],
-  );
-  const merged = { ...added, version: "0.2.0" };
+const main = snapshot("a", "0.15.51");
+
+test("the snapshot supplies the version even for same-version changes, additions and upstream jumps", () => {
+  assert.equal(proposal(main, main).changed, false);
+  const same = proposal(main, snapshot("b", main.version));
+  assert.equal(same.changed, true);
+  assert.equal(same.version, main.version);
+  const more = { ...main.index.skills, extra: skill("x") };
   assert.equal(
-    proposal(merged, next("e", { ...added.index.skills, guide: skill("x") }))
-      .version,
-    "0.2.1",
+    proposal(main, snapshot("c", main.version, more)).version,
+    main.version,
   );
-  assert.equal(proposal(main, main).version, "0.1.0");
-  let history = "# 变更记录\n\n## 0.1.0\n\n历史";
-  const first = changeLog(history, plans[0]);
+  assert.equal(proposal(main, snapshot("d", "0.17.23")).version, "0.17.23");
+  assert.throws(() => proposal(main, snapshot("e", "not-semver")));
+});
+test("refreshes replace only their own batch and release notes retain consecutive same-version batches", () => {
+  const one = snapshot("b", main.version),
+    two = snapshot("c", main.version);
+  const initial = "# 变更记录\n\n## 0.1.0\n\n历史";
+  const first = changeLog(initial, proposal(main, one));
   const refreshed = changeLog(
     first.replace("## 0.1.0", "人工说明\n\n## 0.1.0"),
-    plans[2],
+    proposal(main, two),
   );
   assert.match(refreshed, /人工说明[\s\S]*历史/);
-  assert.doesNotMatch(refreshed, /0\.1\.1/);
-  assert.match(refreshed, /0\.2\.0/);
-  const rename = proposal(main, next("z", { renamed: skill("a") }));
-  assert.equal(rename.pending, true);
-  assert.match(rename.report, /guide → renamed/);
+  assert.doesNotMatch(refreshed, /revision-b/);
+  const later = changeLog(
+    refreshed,
+    proposal(two, snapshot("d", main.version)),
+  );
+  const notes = releaseEntry(later, main.version);
+  assert.match(notes, /revision-d[\s\S]*revision-a[\s\S]*人工说明/);
+  assert.doesNotMatch(notes, /历史/);
+  assert.throws(() =>
+    releaseEntry(later.replace("人工说明", "禁止发布"), main.version),
+  );
+});
+test("compatibility review cannot assign a different version even on rollback", () => {
+  for (const version of ["0.15.52", "0.15.51", "0.15.47"]) {
+    const next = snapshot("z", version, { renamed: skill("a") });
+    const pending = proposal(main, next);
+    assert.equal(pending.version, version);
+    assert.equal(pending.pending, true);
+    assert.match(pending.report, /guide → renamed/);
+    assert.throws(() =>
+      releaseEntry(changeLog("# 变更记录\n", pending), version),
+    );
+    assert.throws(() => proposal(main, next, { confirmed: "1.0.0" }));
+    assert.equal(proposal(main, next, { confirmed: version }).pending, false);
+  }
   assert.match(
-    proposal(main, next("z", { other: skill("different") })).report,
+    proposal(main, snapshot("x", "0.15.52", { other: skill("different") }))
+      .report,
     /疑似/,
   );
 });

@@ -22,7 +22,12 @@ const source = "upstream/pstack";
 const lock = json("upstream.lock.json");
 if (digest(source) !== lock.sha256)
   throw new Error("Source mismatch: verify upstream.lock.json");
-const { version } = json("package.json");
+const { version } = lock;
+if (
+  version !== json(source + "/plugin.json").version ||
+  version !== json("package.json").version
+)
+  throw Error("Package version must match pinned upstream " + version);
 const name = "pstack";
 const description =
   "在 Codex 与 Claude Code 中使用 pstack 的工程工作流，完成架构设计、缺陷复现、测试驱动开发和独立评审。";
@@ -42,7 +47,7 @@ const out = mkdtempSync(join(tmpdir(), "pstack-build-"));
 const index = inventory();
 guard(index);
 try {
-  const { labels } = generateDocs(out, index, version, lock.version);
+  const { labels } = generateDocs(out, index, version);
   function build(host) {
     const codex = host === "codex";
     const path = "./plugins/" + host + "/pstack";

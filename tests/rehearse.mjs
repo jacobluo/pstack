@@ -93,6 +93,12 @@ try {
   git(dir, "init", "-b", "main", upstream);
   cpSync("upstream/pstack", join(upstream, "pstack"), { recursive: true });
   const lock = json("upstream.lock.json");
+  const [major, minor, patch] = lock.version.split(".").map(Number);
+  const newer = [major, minor, patch + 1].join(".");
+  const bumpUpstream = () => {
+    const file = join(upstream, "pstack/plugin.json");
+    write(file, { ...json(file), version: newer });
+  };
   write(join(upstream, lock.generator), "fixture generator");
   commit(upstream);
   lock.generatorBlob = git(upstream, "rev-parse", "HEAD:" + lock.generator);
@@ -119,14 +125,15 @@ try {
     cycle("sync", "pause");
     const approved = cycle("resume", "propose", {
       EXPECTED: git(dir, "--git-dir=" + remote, "rev-parse", branch),
-      VERSION: "0.3.0",
+      VERSION: lock.version,
     });
     assert.equal(approved.snapshot, tree);
-    assert.equal(approved.version, "0.3.0");
+    assert.equal(approved.version, lock.version);
     console.log("PASS pin", pin, tree);
   } else if (process.argv.includes("--rollback")) {
     assert.equal(git(market, "remote", "get-url", "origin"), remote);
     const original = git(upstream, "rev-parse", "HEAD");
+    bumpUpstream();
     appendFileSync(doc, "\nfirst\n");
     commit(upstream);
     const rev = git(upstream, "rev-parse", "HEAD");
@@ -157,23 +164,31 @@ try {
     git(upstream, "restore", "--source=" + rev, "pstack");
     appendFileSync(doc, "\nsecond\n");
     commit(upstream);
-    assert.equal(cycle("sync", "propose").version, "0.1.2");
+    assert.equal(cycle("sync", "propose").version, newer);
     merge();
-    git(market, "tag", "v0.1.1", released);
+    git(market, "tag", "v" + newer, released);
     const objs = json(store);
-    objs.releases = [{ tag_name: "v0.1.1", draft: false, prerelease: false }];
+    objs.releases = [
+      { tag_name: "v" + newer, draft: false, prerelease: false },
+    ];
     write(store, objs);
     git(upstream, "restore", "--source=" + original, "pstack");
     commit(upstream);
-    assert.deepEqual(cycle("check", "risk").risk, ["v0.1.1"]);
+    assert.deepEqual(cycle("check", "risk").risk, ["v" + newer]);
     console.log("PASS rollback chain and next batch");
   } else {
+    // An existing tag must not prevent a new snapshot with unchanged version.
+    const tag = "v" + lock.version;
+    if (!git(market, "tag", "--list", tag)) git(market, "tag", tag);
+    const published = git(market, "rev-parse", tag);
     for (const note of ["one", "two"]) {
       appendFileSync(doc, "\n" + note + "\n");
       commit(upstream);
-      assert.equal(cycle("sync", "propose").version, "0.1.1");
+      assert.equal(cycle("sync", "propose").version, lock.version);
     }
     cycle("sync", "current");
+    assert.equal(git(market, "rev-parse", tag), published);
+    bumpUpstream();
     for (let i = 1; i <= 5; i++)
       write(
         join(upstream, "pstack/skills/new-" + i + "/SKILL.md"),
@@ -184,7 +199,7 @@ try {
           "\ndisable-model-invocation: true\n---\n# Guide\n",
       );
     commit(upstream);
-    assert.equal(cycle("sync", "propose").version, "0.2.0");
+    assert.equal(cycle("sync", "propose").version, newer);
     const manual = join(dir, "manual");
     git(dir, "clone", "--branch", branch, remote, manual);
     const dict = json(join(manual, "adapters/zh.json"));

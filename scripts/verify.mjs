@@ -74,8 +74,8 @@ export function verify(isolated = false) {
       throw e;
     }
   }
-  if (!isolated && /^## 版本待定/m.test(read("CHANGELOG.md")))
-    throw Error("版本待定，禁止合并");
+  if (!isolated && /^## (?:版本待定|兼容性待确认)/m.test(read("CHANGELOG.md")))
+    throw Error("兼容性待确认，禁止合并");
   return results;
 }
 if (import.meta.main) verify();
