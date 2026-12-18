@@ -16,7 +16,7 @@
 | dry-run | 在临时目录生成候选，逐项检查来源、生成、清单、链接、权限、类型、测试和两个客户端的安装生命周期。无远端写入 |
 | sync | 新内容验证后创建或刷新 sync/cursor-pstack 上的一条 PR。没有变化时跳过推送 |
 | retry | snapshot 填 check 给出的完整快照树 SHA。可重试当前快照，包括曾被人工关闭的更新。旧快照填 `快照树SHA@上游提交SHA`，两项均使用完整 40 位值。必须能证明该提交属于官方 main 历史。历史候选会固定提交，resume 沿用同一快照。常规候选若在批准前漂移，先不填版本号恢复并复审。暂停与验收仍有效 |
-| resume | 先核对差异，expected 填当前同步分支的完整提交 SHA。删除、改名、回滚时 version 填维护者决定的更高版本，如 0.3.0。须重新验收 |
+| resume | 先核对差异，expected 填当前同步分支的完整提交 SHA。确认删除、改名或回滚的兼容性时，version 填本次候选的上游版本，如 0.15.51。须重新验收 |
 
 ## 审核、补译和恢复
 
@@ -26,11 +26,20 @@
 - [待翻译清单](translation-queue.md) 由构建生成。在同步分支上编辑 `adapters/zh.json` 的 skills 或 playbooks 项，填写 label、example、impact。缺失条目可先只填 label。原文变动后核对内容，再用下方命令取得 source，表示已复核。可用本机已授权的 Codex 辅助，禁止提交会话或凭据。
 - 在本地运行 `npm ci --ignore-scripts`、`npm run build` 和 `npm run validate`，检查译文、注册模板及索引。人工接管流程只提交翻译源和 CHANGELOG 自动区之外的说明，交给 resume 重建产物。单独补译的普通开发 PR 则应提交全部生成结果。
 - 人工提交或加 sync-paused 会暂停机器人，移除标签不能替代 resume。对比评论中的机器人提交与当前 HEAD。仅在确认内容后恢复。其他人工改动、两边同时修改、未知分支来源或记录缺失时，保留分支，先人工协调并通过普通 PR 保存需要的改动。不要强推。重新检查基线后再决定是否关闭原候选。人工关闭的快照不会每天重提。
-- 同批从 main 重算版本。普通修复加补丁号，兼容新增升次版本。版本待定只供隔离验收，禁止合并。检查 PR 当前提交的 Verify PStack，若 GitHub 提示则批准运行检查，或对确切分支手动运行 Verify 并核对 HEAD。跳过、取消、待批准和旧提交均不算通过。需要人工合并，合并后默认市场即可获取更新。
+- 每批候选直接使用锁定的上游版本。即使版本相同也会检查快照，按批次保留记录。兼容性待确认时仅供隔离验收，禁止合并。检查 PR 当前提交的 Verify PStack，若 GitHub 提示则批准运行检查，或对确切分支手动运行 Verify 并核对 HEAD。跳过、取消、待批准和旧提交均不算通过。需要人工合并，合并后默认市场即可获取更新。
 
 ```bash
 node --input-type=module -e 'import { inventory } from "./scripts/catalog.mjs"; console.log(inventory().skills["poteto-help"].source)'
 ```
+
+## 同版更新
+
+上游未升版时仍可通过同步 PR 更新 main。已发布标签只指向原提交，后续同版修复随下一个上游新版本发布。核对内容时同时查看提交和 `upstream.lock.json` 的 tree。
+
+若客户端保留了同版缓存，先刷新市场。使用本地目录作为市场时，先把仓库更新到目标提交。以下为隔离配置下的实测方法。
+
+- Codex CLI 0.144.5 在本地市场重新运行 `codex plugin add pstack@pstack-plugins` 即可刷新内容。Git 市场可先运行 `codex plugin marketplace upgrade pstack-plugins`。
+- Claude Code 2.1.199 在本地市场执行 update 后仍有旧文件。确认已保存自定义改动后，依次运行 `claude plugin uninstall pstack@pstack-plugins` 和 `claude plugin install pstack@pstack-plugins`，然后重开会话。
 
 ## 故障处理
 

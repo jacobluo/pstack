@@ -8,7 +8,7 @@
 2. `scripts/catalog.mjs` 从原始文件读取 frontmatter、调用策略和翻译指纹。`scripts/build.mjs` 在临时目录复制快照内容，生成两份原生市场清单和插件。`scripts/adapt.mjs` 处理角色、辅助脚本和安装说明。`scripts/port.mjs` 只在相关文件中替换宿主操作。两端均保留技能原始 frontmatter，命令前缀只转换正文中的调用示例。
 3. `scripts/audit.mjs` 扫描两端技能、参考文件、工作流和角色中的已知 Cursor 操作，遇到未映射指令停止构建。`no-prose` 枚举的 Cursor 文件属于审计对象。出现新工具、改名、模板覆盖区变化时仍须对照上游差异人工检查。审计表比较完整入口字节，附属文件独立检查。
 4. 两端成功生成后，构建器只回写内容或可执行位有变化的文件，清理两个插件树中消失的产物。`scripts/validate.mjs` 另起空目录全量重建，比对文件集合、内容、执行位、链接、触发开关和审计表。这样可以发现陈旧文件和手改的产物。
-5. `.agents/plugins` 和 `.claude-plugin` 继续发布同一标识 `pstack@pstack-plugins`，分别安装 `plugins/codex/pstack` 和 `plugins/claude-code/pstack`。版本仍由原有同步、审查及发布流程管理。
+5. `.agents/plugins` 和 `.claude-plugin` 继续发布同一标识 `pstack@pstack-plugins`，分别安装 `plugins/codex/pstack` 和 `plugins/claude-code/pstack`。以快照中的 `plugin.json` 版本为准。同步按锁定版本生成候选，构建和发布校验根包与上游是否同版。上游未升版时用快照树区分内容，发布标签保持不变。
 
 ## 构建期与运行期分工
 

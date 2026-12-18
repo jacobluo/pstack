@@ -15,7 +15,7 @@ on:
         description: "resume 必填，审核过的分支 HEAD"
         type: string
       version:
-        description: "resume 可选，破坏性变更确认版本 x.y.z"
+        description: "resume 可选，确认兼容性时填候选上游版本 x.y.z"
         type: string
 permissions: {}
 concurrency:

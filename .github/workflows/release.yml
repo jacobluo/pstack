@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "确认 main 当前版本，例如 v0.2.0"
+        description: "确认 main 锁定的上游版本，例如 v0.15.51"
         required: true
         type: string
 permissions: {}

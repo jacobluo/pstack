@@ -27,4 +27,4 @@ Push, PR creation and merge require separate authorization. History lookup defau
 
 ## Updates
 
-Refresh the marketplace and update the plugin in your client. The default source follows main. A successful sync can mean no changes or a paused proposal. See the [run summary](https://github.com/jacobluo/pstack/actions/workflows/sync.yml) and review the PR before merging. Releases require a separate manual action.
+Refresh the marketplace and update the plugin in your client. The default source follows main. Both plugins use the pinned Cursor pstack version. If a same-version update leaves stale files, refresh the marketplace and reinstall the plugin. Existing release tags stay fixed. A successful sync can mean no changes or a paused proposal. See the [run summary](https://github.com/jacobluo/pstack/actions/workflows/sync.yml) and review the PR before merging. Releases require a separate manual action.
