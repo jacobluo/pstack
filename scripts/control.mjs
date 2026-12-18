@@ -8,7 +8,11 @@ export const managed = [
 ];
 export const readOnly = (mode) => ["check", "dry-run"].includes(mode);
 export function decide(s) {
-  const result = (action, reason) => ({ action, reason });
+  const result = (action, reason) => ({
+    action,
+    reason,
+    risk: s.published || [],
+  });
   const { mode, receipt, pr, head, snapshot } = s;
   if (!["check", "dry-run", "sync", "retry", "resume"].includes(mode))
     throw Error("Invalid mode");
@@ -19,10 +23,12 @@ export function decide(s) {
   if ((pr && (!head || receipt?.pr !== pr)) || (head && !receipt))
     return result("pause", "无法核实机器人记录或分支缺失");
   if (
-    ((head && receipt?.head !== head) || s.paused || receipt?.paused) &&
+    ((head && receipt?.head !== head) || s.paused || (pr && receipt?.paused)) &&
     mode !== "resume"
   )
     return result("pause", "人工提交或暂停标记，保留现状");
+  if (s.pin && !s.changed)
+    return result("skip", "历史目标与 main 一致，保留当前 PR");
   if (!s.changed) {
     if (pr && (mode === "resume" || receipt?.manual))
       return result("pause", "上游已撤回，保留人工修改");
@@ -55,7 +61,7 @@ export const checks = [
   "Codex 安装",
   "Claude Code 安装",
 ];
-export function proof(evidence, current, tree) {
+export function unchanged(evidence, current) {
   for (const key of [
     "base",
     "head",
@@ -63,9 +69,13 @@ export function proof(evidence, current, tree) {
     "pr",
     "paused",
     "receiptId",
+    "rejected",
     "mode",
   ])
     if (evidence[key] !== current[key]) throw Error("Input drift: " + key);
+}
+export function proof(evidence, current, tree) {
+  unchanged(evidence, current);
   if (tree !== evidence.tree) throw Error("Candidate digest mismatch");
   for (const step of checks)
     if (evidence.checks?.[step] !== "success")

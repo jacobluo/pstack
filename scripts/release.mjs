@@ -1,5 +1,5 @@
 import { github, run } from "./github.mjs";
-import { git } from "./transfer.mjs";
+import { git, exec } from "./transfer.mjs";
 import { json, read, digest } from "./files.mjs";
 import { network } from "./network.mjs";
 import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -76,6 +76,19 @@ export async function publish(api, { sha, tag, notes }) {
     throw Error("Release verification failed");
   return result;
 }
+export function releaseEntry(text, version) {
+  const entry = text
+    .split(/^## (?=\d+\.\d+\.\d+|版本待定)/m)[1]
+    ?.replace(/<!-- \/?pstack[^>]*-->/g, "")
+    .trim();
+  if (
+    !entry ||
+    entry.split("\n")[0] !== version ||
+    /版本待定|禁止发布|待适配阻断/.test(entry)
+  )
+    throw Error("Confirm version, compatibility and changelog");
+  return entry;
+}
 async function release() {
   const env = process.env,
     sha = env.GITHUB_SHA;
@@ -107,16 +120,7 @@ async function release() {
     "plugins/claude-code/pstack/.claude-plugin/plugin.json",
   ])
     if (json(p).version !== version) throw Error("Version mismatch " + p);
-  const entry = read("CHANGELOG.md")
-    .split(/^## /m)[1]
-    ?.split("<!-- /pstack -->")[0]
-    .trim();
-  if (
-    !entry ||
-    entry.split("\n")[0] !== version ||
-    /版本待定|禁止发布|待适配阻断/.test(entry)
-  )
-    throw Error("Confirm version, compatibility and changelog");
+  const entry = releaseEntry(read("CHANGELOG.md"), version);
   const { workflow_runs: runs } = await api.get(
     "actions/workflows/check.yml/runs?branch=main&head_sha=" + sha,
   );
@@ -156,7 +160,7 @@ async function release() {
     const dir = mkdtempSync(join(tmpdir(), "pstack-archive-"));
     try {
       const file = join(dir, "release.tar.gz");
-      await network("curl", [
+      exec("curl", [
         "-fsSL",
         "--retry",
         "3",

@@ -76,3 +76,16 @@ test("only the verified candidate, with all nine successful checks, can cross th
     assert.throws(() => proof(evidence, { ...first, [key]: other }, other));
   assert.throws(() => proof(evidence, first, snapshot));
 });
+test("merge retires the previous pause and released reversals stay visible even when the branch is paused", () => {
+  assert.equal(
+    decide({
+      ...first,
+      merged: true,
+      receipt: { ...open.receipt, paused: true },
+    }).action,
+    "propose",
+  );
+  const decision = decide({ ...open, paused: true, published: ["v0.1.0"] });
+  assert.equal(decision.action, "pause");
+  assert.deepEqual(decision.risk, ["v0.1.0"]);
+});

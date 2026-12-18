@@ -32,6 +32,13 @@ function cli(host, ...args) {
     timeout: 90000,
   });
 }
+function cachePath(item, version) {
+  return (
+    item.installedPath ||
+    item.installPath ||
+    join(env.CODEX_HOME, "plugins/cache/pstack-plugins/pstack", version)
+  );
+}
 function installed(host) {
   const data = JSON.parse(cli(host, "list", "--json"));
   return host === "codex"
@@ -68,10 +75,7 @@ try {
       const item = installed(host);
       assert.equal(item.version, version);
       assert.equal(item.enabled, true);
-      const cache =
-        item.installedPath ||
-        item.installPath ||
-        join(env.CODEX_HOME, "plugins/cache/pstack-plugins/pstack", version);
+      const cache = cachePath(item, version);
       for (const key of ["poteto-mode", "poteto-help"])
         assert.ok(existsSync(join(cache, "skills", key, "SKILL.md")));
       const sum = digest(cache, !codex);
@@ -99,10 +103,7 @@ try {
     const updated = installed(host);
     assert.equal(updated?.version, version);
     assert.equal(updated.enabled, true);
-    const cache =
-      updated.installedPath ||
-      updated.installPath ||
-      join(env.CODEX_HOME, "plugins/cache/pstack-plugins/pstack", version);
+    const cache = cachePath(updated, version);
     renameSync(source, source + ".offline");
     for (const dir of ["skills", "skills/poteto-mode/playbooks"])
       assert.deepEqual(

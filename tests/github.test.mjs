@@ -74,3 +74,13 @@ test("temporary failures back off up to three times while permission errors stop
     );
   }
 });
+test("an authorization header cannot leak its second word into a public report", async () => {
+  const { api, issues } = fixture();
+  await incident(api, {
+    mode: "sync",
+    action: "failure",
+    detail: "Authorization: Bearer private-test-value",
+    run: "run/123",
+  });
+  assert.doesNotMatch(issues[0].body, /private-test-value/);
+});

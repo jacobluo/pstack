@@ -24,7 +24,7 @@ export function proposal(
   const lines = [],
     review = [...risks];
   let breaking = Boolean(rollback),
-    minor = false;
+    bumpMinor = false;
   const changed = base.lock.tree !== next.lock.tree;
   if (rollback) review.push(rollback);
   for (const [kind, label] of Object.entries(groups)) {
@@ -42,7 +42,7 @@ export function proposal(
     list("删除", removed);
     list("修改", modified);
     if (removed.length) breaking = true;
-    if (added.length) minor = true;
+    if (added.length) bumpMinor = true;
     if (
       kind === "agents" &&
       (removed.length || modified.length || added.length)
@@ -69,7 +69,7 @@ export function proposal(
         );
     }
   }
-  const [major, micro, patch] = semver(base.version);
+  const [major, minor, patch] = semver(base.version);
   if (confirmed && (!breaking || compare(confirmed, base.version) <= 0))
     throw Error(
       "Version confirmation requires a breaking candidate and higher version",
@@ -79,7 +79,9 @@ export function proposal(
     !changed || pending
       ? base.version
       : confirmed ||
-        (minor ? [major, micro + 1, 0] : [major, micro, patch + 1]).join(".");
+        (bumpMinor ? [major, minor + 1, 0] : [major, minor, patch + 1]).join(
+          ".",
+        );
   const title = pending
     ? "版本待定（隔离验证 " + version + "，禁止合并或发布）"
     : version;

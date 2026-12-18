@@ -8,6 +8,7 @@ export const run =
   process.env.GITHUB_RUN_ID;
 export const redact = (s) =>
   String(s)
+    .replace(/(?:proxy-)?authorization\s*[:=][^\r\n]*/gi, "[已隐藏]")
     .replace(
       /(?:bearer\s+|(?:secret|token|password|authorization)\s*[=:]\s*)\S+|gh[pousr]_\w+|github_pat_\w+|https?:\/\/[^\s/]+@/gi,
       "[已隐藏]",

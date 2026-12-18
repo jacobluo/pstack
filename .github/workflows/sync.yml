@@ -9,7 +9,7 @@ on:
         options: [check, dry-run, sync, retry, resume]
         default: check
       snapshot:
-        description: "retry 必填，check 展示的快照树 SHA"
+        description: "retry 必填，快照树 SHA 或 树SHA@上游提交SHA"
         type: string
       expected:
         description: "resume 必填，审核过的分支 HEAD"
@@ -32,6 +32,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
+      risk: ${{ steps.plan.outputs.risk }}
       action: ${{ steps.plan.outputs.action }}
       digest: ${{ steps.plan.outputs.digest }}
       stage: ${{ steps.plan.outputs.stage }}
@@ -113,5 +114,6 @@ jobs:
           STAGE: ${{ needs.check.outputs.stage }}
           SNAPSHOT: ${{ needs.check.outputs.snapshot }}
           VERSION: ${{ needs.check.outputs.version }}
+          RISK: ${{ needs.check.outputs.risk }}
           ACTION: ${{ needs.check.outputs.action }}
           ERROR_DETAIL: ${{ needs.write.outputs.detail || needs.check.outputs.detail }}

@@ -75,3 +75,12 @@ test("release resumes from a tag, verifies existing output, refuses drift and ne
   await publish(api, data);
   assert.deepEqual(events, ["git/refs", "releases"]);
 });
+import { releaseEntry } from "../scripts/release.mjs";
+test("release respects maintainer blockers and notes below the generated changelog", () => {
+  const entry =
+    "# 变更记录\n\n## 0.2.0\n- 变化\n<!-- /pstack -->\n\n人工说明\n\n## 0.1.0\n旧版禁止发布";
+  assert.match(releaseEntry(entry, "0.2.0"), /人工说明/);
+  assert.throws(() =>
+    releaseEntry(entry.replace("人工说明", "禁止发布"), "0.2.0"),
+  );
+});

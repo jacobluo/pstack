@@ -4,7 +4,7 @@ import { readOnly } from "./control.mjs";
 const env = process.env;
 if (env.GITHUB_REF !== "refs/heads/main" || readOnly(env.MODE))
   throw Error("Write denied");
-const risk = env.ACTION === "risk";
+
 const failed =
   env.CHECK !== "success" ||
   (["withdraw", "propose", "pause"].includes(env.ACTION) &&
@@ -14,8 +14,7 @@ const data = {
   run,
   version: env.VERSION,
   snapshot: env.SNAPSHOT,
-  risk,
-  action: risk || failed ? "failure" : env.ACTION,
+  action: failed ? "failure" : env.ACTION,
   detail:
     (env.WRITE === "failure"
       ? "写入分支或 PR"
@@ -24,6 +23,13 @@ const data = {
     (env.ERROR_DETAIL || "请检查失败步骤"),
 };
 try {
+  if (env.RISK)
+    await incident(github(), {
+      ...data,
+      risk: true,
+      action: "failure",
+      detail: "上游回滚涉及已发布标签 " + env.RISK,
+    });
   await incident(github(), data);
 } catch (e) {
   appendFileSync(

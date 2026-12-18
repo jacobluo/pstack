@@ -66,6 +66,13 @@ export function translations(index, dict = json("adapters/zh.json")) {
           ? matches[0]
           : null;
       const entry = origin ? lookup[origin] : {};
+      if (entry.label && (!entry.source || origin !== id)) {
+        lookup[id] = {
+          ...entry,
+          source: entry.source || source,
+          ...(origin === id ? {} : { from: origin }),
+        };
+      }
       const label = clean(entry.label || title);
       if (!entry.label || (entry.source && entry.source !== source))
         pending.push(
@@ -85,7 +92,7 @@ export function translations(index, dict = json("adapters/zh.json")) {
         clean(entry.example || "待补充") +
         " | " +
         clean(entry.impact || "影响待核实") +
-        (origin && origin !== id ? "（译自 " + origin + "）" : "") +
+        (lookup[id]?.from ? "（译自 " + clean(lookup[id].from) + "）" : "") +
         " |"
       );
     });
@@ -93,7 +100,9 @@ export function translations(index, dict = json("adapters/zh.json")) {
   return { rows, labels, pending };
 }
 export function generateDocs(out, index, version, upstream) {
-  const { rows, labels, pending } = translations(index);
+  const dict = json("adapters/zh.json");
+  const { rows, labels, pending } = translations(index, dict);
+  write(join(out, "adapters/zh.json"), dict);
   const n = rows.skills.length,
     b = rows.playbooks.length,
     p = Object.keys(index.skills).filter((k) =>
@@ -214,7 +223,7 @@ export function guard(index) {
       /## Create the webhook routine[\s\S]*?## Handle the webhook wake/,
     [books + "/opening-a-pr.md"]:
       /Invoked at the end of every other playbook\./,
-    [books + "/worktree-cleanup.md"]: /\S/,
+    [books + "/worktree-cleanup.md"]: /### Worktree and simulator cleanup/,
     "docs/harness/claude-code.md":
       /## Models[\s\S]*?## Paths[\s\S]*?\| Transcripts in /,
     "skills/poteto-mode/scripts/worktree-audit.sh":

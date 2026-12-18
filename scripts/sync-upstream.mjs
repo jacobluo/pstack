@@ -11,8 +11,14 @@ import { parseArgs } from "node:util";
 import { json, digest, write } from "./files.mjs";
 
 const { values } = parseArgs({
-  options: { repo: { type: "string" }, inspect: { type: "boolean" } },
+  options: {
+    commit: { type: "string" },
+    repo: { type: "string" },
+    inspect: { type: "boolean" },
+  },
 });
+if (values.commit !== undefined && !/^[a-f0-9]{40}$/.test(values.commit))
+  throw Error("Invalid upstream commit");
 const file = "upstream.lock.json";
 const lock = json(file);
 const src = "upstream/pstack";
@@ -33,7 +39,7 @@ try {
     "--depth=1",
     "--",
     values.repo || "https://github.com/cursor/plugins.git",
-    "refs/heads/main",
+    values.commit || "refs/heads/main",
   );
   const commit = git("rev-parse", "FETCH_HEAD");
   const tree = git("rev-parse", commit + ":pstack");

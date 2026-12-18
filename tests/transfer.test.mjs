@@ -82,3 +82,17 @@ test("controlled remote accepts fast forwards once, refuses stale or deleted hea
   assert.equal(git("ls-remote", "origin", "refs/heads/sync/cursor-pstack"), "");
   assert.match(git("ls-remote", "origin", "refs/heads/main"), new RegExp(base));
 });
+import { applyEvidence, sha } from "../scripts/transfer.mjs";
+test("artifact transfer refuses an edited verification report or patch before attempting Git writes", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "pstack-evidence-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const patch = join(dir, "sync.patch"),
+    plan = join(dir, "plan.json");
+  write(patch, "original");
+  write(plan, { action: "propose", patch: sha(patch) });
+  const expected = sha(plan);
+  write(patch, "edited");
+  assert.throws(() => applyEvidence(dir, expected), /Patch digest/);
+  write(plan, { action: "propose", patch: sha(patch) });
+  assert.throws(() => applyEvidence(dir, expected), /Evidence digest/);
+});

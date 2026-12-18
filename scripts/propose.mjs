@@ -1,7 +1,7 @@
 import { appendFileSync } from "node:fs";
 import { github, redact } from "./github.mjs";
 import { applyEvidence, git } from "./transfer.mjs";
-import { decide, proof, readOnly } from "./control.mjs";
+import { decide, unchanged, proof, readOnly } from "./control.mjs";
 import { state, upstream } from "./remote.mjs";
 import { publishReport, remember } from "./pulls.mjs";
 import { pushCandidate } from "./push.mjs";
@@ -11,19 +11,9 @@ async function propose() {
     throw Error("Write denied");
   const api = github();
   const d = applyEvidence(env.RUNNER_TEMP + "/candidate", env.DIGEST);
-  const snapshot = await upstream(true);
+  const snapshot = await upstream(true, d.pin);
   const now = { ...d, ...(await state(api)), mode: env.MODE, snapshot };
-  if (
-    snapshot !== d.snapshot ||
-    now.base !== d.base ||
-    now.head !== d.head ||
-    now.pr !== d.pr ||
-    now.receiptId !== d.receiptId ||
-    now.paused !== d.paused ||
-    now.mode !== d.mode ||
-    now.rejected !== d.rejected
-  )
-    throw Error("Input drift, preserving current branch");
+  unchanged(d, now);
   let head = d.head;
   if (d.action === "propose") {
     if (decide(now).action !== "propose") throw Error("PR changed");

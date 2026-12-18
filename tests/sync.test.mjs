@@ -35,10 +35,10 @@ test("sync ignores unrelated changes, updates once, and rejects links or generat
       "fixture",
     );
   };
-  const sync = () =>
+  const sync = (...extra) =>
     spawnSync(
       process.execPath,
-      [resolve("scripts/sync-upstream.mjs"), "--repo", repo],
+      [resolve("scripts/sync-upstream.mjs"), "--repo", repo, ...extra],
       { cwd: dir, encoding: "utf8" },
     );
   const file = join(dir, "upstream.lock.json");
@@ -63,6 +63,12 @@ test("sync ignores unrelated changes, updates once, and rejects links or generat
   assert.equal(json(file).commit, git("rev-parse", "HEAD"));
   assert.match(sync().stdout, /unchanged/);
   const lock = read(file);
+  const pinned = git("rev-parse", "HEAD");
+  writeFileSync(join(repo, "pstack/README.md"), "next");
+  commit();
+  const retry = sync("--commit", pinned, "--inspect");
+  assert.equal(retry.stdout.trim(), json(file).tree, retry.stderr);
+  assert.notEqual(sync("--commit", "--invalid").status, 0);
   symlinkSync("../other", join(repo, "pstack/link"));
   commit();
   assert.match(sync().stderr, /Unsafe upstream/);

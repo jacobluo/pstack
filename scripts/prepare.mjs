@@ -7,7 +7,7 @@ import { verify, summary, output } from "./verify.mjs";
 import { decide } from "./control.mjs";
 import { proposal, applyVersion, compare } from "./plan.mjs";
 import { git, exec, blob, stage, sha } from "./transfer.mjs";
-import { network } from "./network.mjs";
+
 const dir = process.env.RUNNER_TEMP + "/candidate";
 function riskLines() {
   const diff = git("diff", "--cached", "-U0", "--", "upstream/pstack");
@@ -44,19 +44,24 @@ async function reversal(api, base, lock) {
   )
     .split("\n")
     .filter(Boolean);
-  const prior = history.some(
-    (ref) => JSON.parse(blob(ref, "upstream.lock.json")).tree === lock.tree,
+  const trees = history.map(
+    (ref) => JSON.parse(blob(ref, "upstream.lock.json")).tree,
   );
-  if (!prior)
+  const prior = trees.indexOf(lock.tree);
+  if (prior < 0)
     return compare(lock.version, base.version) < 0
       ? { rollback: "上游版本降低但内容并非已知快照，需人工判断" }
       : {};
   const published = [];
-  for (const r of await api.list("releases?")) {
+  for (const r of await api.list("releases")) {
     if (r.draft || r.prerelease || !/^v\d+\.\d+\.\d+$/.test(r.tag_name))
       continue;
     const tag = "refs/tags/" + r.tag_name;
-    if (JSON.parse(blob(tag, "upstream.lock.json")).tree === base.tree)
+    if (
+      trees
+        .slice(0, prior)
+        .includes(JSON.parse(blob(tag, "upstream.lock.json")).tree)
+    )
       published.push(r.tag_name);
   }
   return { rollback: "上游恢复到历史快照，人工审核回滚", published };
@@ -99,7 +104,8 @@ function preserve(s) {
   return true;
 }
 async function prepare() {
-  const api = github();
+  const api = github(),
+    source = github("cursor/plugins");
   delete process.env.GH_TOKEN;
   if (
     process.env.GITHUB_REF !== "refs/heads/main" ||
@@ -115,18 +121,26 @@ async function prepare() {
     index: inventory(),
     lock: json("upstream.lock.json"),
   };
-  await upstream();
+  const [target, pin = "", ...extra] = (
+    mode === "retry" ? process.env.TARGET || "" : ""
+  ).split("@");
+  if (extra.length) throw Error("Expected tree or tree@commit");
+  await upstream(false, pin, source);
   const lock = json("upstream.lock.json");
   output("snapshot", lock.tree);
   output("version", lock.version);
   const rollback = await reversal(api, base.lock, lock);
+  if (pin && lock.tree !== base.lock.tree && !rollback.rollback)
+    rollback.rollback = "人工指定历史快照，请核对差异";
+  output("risk", (rollback.published || []).join("、"));
   const input = {
     ...remote,
     mode,
     snapshot: lock.tree,
     changed: base.lock.tree !== lock.tree,
     expected: process.env.EXPECTED,
-    target: process.env.TARGET,
+    target,
+    pin,
     ...rollback,
   };
   const data = {
@@ -157,7 +171,7 @@ async function prepare() {
   output("stage", "生成与权限复核");
   git("add", "-f", "-A", "--", "upstream/pstack", "upstream.lock.json");
   const index = inventory();
-  if (data.action === "propose" && data.pr) {
+  if (["propose", "current"].includes(data.action) && data.pr) {
     try {
       data.manual = preserve(data);
     } catch (e) {
@@ -171,7 +185,7 @@ async function prepare() {
     pendingTranslations: translations(index).pending,
   };
   let plan = proposal(base, { index, lock }, options);
-  if (data.action === "propose" && plan.breaking) {
+  if (["propose", "current"].includes(data.action) && plan.breaking) {
     data.confirmed =
       (mode === "resume" && process.env.VERSION) ||
       (data.pr &&
@@ -207,7 +221,9 @@ async function prepare() {
     );
     data.patch = sha(path);
     if (process.env.GITHUB_ACTIONS)
-      await network(process.execPath, ["scripts/network.mjs", "clients"]);
+      exec(process.execPath, ["scripts/network.mjs", "clients"], {
+        stdio: "inherit",
+      });
     data.checks = verify(true);
     if (stage() !== data.tree) throw Error("Candidate changed during checks");
     data.report +=

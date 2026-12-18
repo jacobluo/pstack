@@ -99,3 +99,28 @@ test("unsafe capabilities, implicit triggers, broken references and missing prot
   rmSync(path("upstream/pstack/skills/poteto-help"), { recursive: true });
   assert.throws(() => run("build"), /poteto-help/);
 });
+test("an exact rename keeps the original Chinese credit after a later edit, and removes the old entry", (t) => {
+  const { path, run, skill } = market(t);
+  skill("test-old", "Example");
+  const dict = json(path("adapters/zh.json"));
+  dict.skills["test-old"] = { label: "示例" };
+  write(path("adapters/zh.json"), dict);
+  run("build");
+  const from = "skills/test-old",
+    to = "skills/new-tdd";
+  const old = path("upstream/pstack/" + from);
+  const target = path("upstream/pstack/" + to);
+  cpSync(old, target, { recursive: true });
+  rmSync(old, { recursive: true });
+  const f = join(target, "SKILL.md"),
+    changed = read(f).replace(/^name: test-old$/m, "name: new-tdd");
+  const label = json(path("adapters/zh.json")).skills["test-old"].label;
+  write(f, changed);
+  run("build");
+  assert.ok(read(path("docs/skills.md")).includes("| `new-tdd` | " + label));
+  assert.ok(!read(path("docs/skills.md")).includes("| `test-old` |"));
+  write(f, changed + "\nUpdate original.\n");
+  run("build");
+  assert.ok(read(path("docs/skills.md")).includes("| `new-tdd` | " + label));
+  assert.match(read(path("docs/translation-queue.md")), /new-tdd.*复核/);
+});

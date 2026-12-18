@@ -93,3 +93,39 @@ test("one bot report preserves human text, labels and observed pause until expli
   pulls[0].state = "closed";
   assert.equal((await observe(api, head)).rejected, plan.snapshot);
 });
+test("a bot PR interrupted before its first report recovers only with a matching commit receipt", async () => {
+  const head = "f".repeat(40);
+  const stamp = {
+    pr: 0,
+    base: "a".repeat(40),
+    head,
+    tree: "b".repeat(40),
+    snapshot: "c".repeat(40),
+  };
+  const pr = {
+    number: 12,
+    state: "open",
+    head: { repo: { full_name: "test/repo" }, sha: head },
+    user: { login: bot },
+    labels: [],
+  };
+  const api = {
+    repo: "test/repo",
+    list: async (path) =>
+      path.startsWith("pulls")
+        ? [pr]
+        : path.startsWith("commits")
+          ? [
+              {
+                user: { login: bot },
+                body: "<!-- pstack-control " + JSON.stringify(stamp) + " -->",
+              },
+            ]
+          : [],
+  };
+  const result = await observe(api, head);
+  assert.equal(result.receipt?.pr, 12);
+  assert.equal(result.receipt?.incomplete, true);
+  pr.user.login = "unknown";
+  assert.equal((await observe(api, head)).receipt, null);
+});

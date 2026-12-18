@@ -46,8 +46,14 @@ export async function observe(api, head) {
       (c) => c.user.login === bot && c.body?.startsWith(marker),
     );
     const verified = record(orphan);
-    if (verified?.head === head && verified.pr === pr)
-      receipt = { ...verified, incomplete: true };
+    const created =
+      !msg &&
+      pr &&
+      last.user?.login === bot &&
+      last.head.sha === head &&
+      verified?.pr === 0;
+    if (verified?.head === head && (verified.pr === pr || created))
+      receipt = { ...verified, pr, incomplete: true };
   }
   return {
     head,
@@ -103,17 +109,28 @@ export async function publishReport(api, d, head) {
   const old = await comment(api, pr.number);
   const paused = d.action === "pause",
     withdrawn = d.action === "withdraw";
-  const receipt = paused || withdrawn ? record(old) : stamp(d, head, pr.number);
+  const receipt =
+    paused || withdrawn ? record(old) || d.receipt : stamp(d, head, pr.number);
   if (!receipt) throw Error("Cannot verify original PR owner");
   const status = paused
     ? "已暂停 · " + redact(d.reason)
     : withdrawn
       ? "上游已撤回，关闭机器人候选"
       : "候选已验证";
-  const report =
+  const fullReport =
     paused || withdrawn
-      ? old.body.split("\n<!-- report -->\n")[1] || ""
+      ? old?.body.split("\n<!-- report -->\n")[1] || ""
       : d.report;
+  const report =
+    fullReport.length > 60000
+      ? "候选 " +
+        d.version +
+        " · 树 " +
+        d.tree +
+        " · 完整报告和各项验收见 [Actions 摘要](" +
+        d.run +
+        ")。"
+      : fullReport;
   const body =
     encode({ ...receipt, paused, withdrawn }) +
     "\n" +

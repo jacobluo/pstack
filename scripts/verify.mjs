@@ -23,8 +23,8 @@ export function verify(isolated = false) {
   const node = (...args) =>
     execFileSync(process.execPath, args, { stdio: "inherit" });
   const index = inventory();
-  const steps = [
-    () => {
+  const steps = {
+    来源: () => {
       const l = json("upstream.lock.json");
       if (
         l.repository !== "cursor/plugins" ||
@@ -37,8 +37,8 @@ export function verify(isolated = false) {
       )
         throw Error("Source lock mismatch");
     },
-    () => node("scripts/validate.mjs", ".", "generate"),
-    () => {
+    双端生成: () => node("scripts/validate.mjs", ".", "generate"),
+    动态清单: () => {
       for (const host of ["codex", "claude-code"])
         for (const [kind, path] of Object.entries({
           skills: "skills",
@@ -53,15 +53,15 @@ export function verify(isolated = false) {
             throw Error(host + " " + kind + " mismatch");
         }
     },
-    () => node("scripts/validate.mjs", ".", "links"),
-    () => guard(index),
-    () => node("node_modules/typescript/bin/tsc", "--noEmit"),
-    () => execFileSync("npm", ["test"], { stdio: "inherit" }),
-    () => node("scripts/smoke.mjs", "codex"),
-    () => node("scripts/smoke.mjs", "claude"),
-  ];
-  for (const [i, step] of steps.entries()) {
-    const label = checks[i];
+    内部引用: () => node("scripts/validate.mjs", ".", "links"),
+    权限与触发: () => guard(index),
+    类型: () => node("node_modules/typescript/bin/tsc", "--noEmit"),
+    自动化测试: () => execFileSync("npm", ["test"], { stdio: "inherit" }),
+    "Codex 安装": () => node("scripts/smoke.mjs", "codex"),
+    "Claude Code 安装": () => node("scripts/smoke.mjs", "claude"),
+  };
+  for (const [i, label] of checks.entries()) {
+    const step = steps[label];
     output("stage", label);
     try {
       step();
