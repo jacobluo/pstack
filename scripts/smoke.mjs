@@ -11,7 +11,7 @@ import {
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
-import { json, write, read } from "./files.mjs";
+import { digest, json, write, read } from "./files.mjs";
 
 const home = mkdtempSync(join(tmpdir(), "pstack-smoke-"));
 const root = join(home, "market");
@@ -40,13 +40,45 @@ function installed(host) {
 }
 try {
   for (const dir of [env.CODEX_HOME, env.CLAUDE_CONFIG_DIR]) mkdirSync(dir);
-  for (const item of [".agents", ".claude-plugin", "plugins"])
-    cpSync(resolve(item), join(root, item), { recursive: true });
+  const remote = process.argv[2] === "remote";
+  if (!remote)
+    for (const item of [".agents", ".claude-plugin", "plugins"])
+      cpSync(resolve(item), join(root, item), { recursive: true });
   const version = json("package.json").version;
-  for (const host of ["codex", "claude"]) {
+  for (const host of !remote && process.argv[2]
+    ? [process.argv[2]]
+    : ["codex", "claude"]) {
     const codex = host === "codex";
     const tree = codex ? "codex" : "claude-code";
     const source = join(root, "plugins", tree, "pstack");
+    if (remote) {
+      const url =
+        "https://github.com/" + process.env.GITHUB_REPOSITORY + ".git";
+      cli(host, "marketplace", "add", url, ...(codex ? ["--ref", "main"] : []));
+      const checkout = codex
+        ? join(env.CODEX_HOME, ".tmp/marketplaces/pstack-plugins")
+        : join(env.CLAUDE_CONFIG_DIR, "plugins/marketplaces/pstack-plugins");
+      const revision = execFileSync(
+        "git",
+        ["-C", checkout, "rev-parse", "HEAD"],
+        { encoding: "utf8", env },
+      ).trim();
+      assert.equal(revision, process.env.GITHUB_SHA);
+      cli(host, codex ? "add" : "install", id);
+      const item = installed(host);
+      assert.equal(item.version, version);
+      assert.equal(item.enabled, true);
+      const cache =
+        item.installedPath ||
+        item.installPath ||
+        join(env.CODEX_HOME, "plugins/cache/pstack-plugins/pstack", version);
+      for (const key of ["poteto-mode", "poteto-help"])
+        assert.ok(existsSync(join(cache, "skills", key, "SKILL.md")));
+      const sum = digest(cache, !codex);
+      assert.equal(sum, digest(join("plugins", tree, "pstack")));
+      console.log(host, "remote install", revision, version, sum);
+      continue;
+    }
     function setVersion(v) {
       for (const rel of ["plugin.json", "." + host + "-plugin/plugin.json"]) {
         const file = join(source, rel);
@@ -72,7 +104,16 @@ try {
       updated.installPath ||
       join(env.CODEX_HOME, "plugins/cache/pstack-plugins/pstack", version);
     renameSync(source, source + ".offline");
-    assert.equal(readdirSync(join(cache, "skills")).length, 60);
+    for (const dir of ["skills", "skills/poteto-mode/playbooks"])
+      assert.deepEqual(
+        readdirSync(join(cache, dir)).sort(),
+        readdirSync(join("upstream/pstack", dir)).sort(),
+      );
+    assert.match(
+      read(join(cache, "skills/poteto-help/SKILL.md")),
+      /Installed catalog/,
+    );
+    assert.equal(digest(cache, !codex), digest(source + ".offline"));
     assert.match(
       read(join(cache, "skills/poteto-mode/SKILL.md")),
       /host mappings/,
@@ -83,6 +124,7 @@ try {
       cli(host, "disable", id);
       assert.equal(installed(host).enabled, false);
       cli(host, "enable", id);
+      assert.equal(installed(host).enabled, true);
     }
     const remove = () => cli(host, codex ? "remove" : "uninstall", id);
     remove();

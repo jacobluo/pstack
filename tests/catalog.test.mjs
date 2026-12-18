@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, cpSync, rmSync, readdirSync, symlinkSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { json, read, write, digest } from "../scripts/files.mjs";
+
+function market(t) {
+  const dir = mkdtempSync(join(tmpdir(), "pstack-market-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const file of [
+    "upstream",
+    "upstream.lock.json",
+    "docs",
+    "adapters",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "README.en.md",
+    "NOTICE",
+  ])
+    cpSync(file, join(dir, file), { recursive: true });
+  symlinkSync(resolve("scripts"), join(dir, "scripts"));
+  const path = (p) => join(dir, p);
+  const skill = (id, description = "") =>
+    write(
+      path("upstream/pstack/skills/" + id + "/SKILL.md"),
+      "---\nname: " +
+        id +
+        "\ndisable-model-invocation: true\n" +
+        (description ? "description: " + description + "\n" : "") +
+        "---\n# Example\n",
+    );
+  const run = (script) => {
+    const lock = path("upstream.lock.json");
+    write(lock, { ...json(lock), sha256: digest(path("upstream/pstack")) });
+    const result = spawnSync(process.execPath, ["scripts/" + script + ".mjs"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    if (result.status !== 0) throw Error(result.stderr);
+  };
+  return { path, skill, run };
+}
+test("new skills and playbooks ship to both hosts with traceable fallback and can be translated", (t) => {
+  const { path, skill, run } = market(t);
+  const count = readdirSync(path("upstream/pstack/skills")).length;
+  for (let i = 1; i <= 5; i++)
+    skill("extra-" + i, i === 1 ? "Find slow code" : "");
+  write(
+    path("upstream/pstack/skills/poteto-mode/playbooks/extra.md"),
+    "### Extra workflow\n",
+  );
+  run("build");
+  for (const host of ["codex", "claude-code"]) {
+    const root = path("plugins/" + host + "/pstack/skills");
+    assert.equal(readdirSync(root).length, count + 5);
+    assert.match(read(join(root, "poteto-help/SKILL.md")), /extra-5/);
+    assert.match(
+      read(join(root, "poteto-mode/playbooks/extra.md")),
+      /Extra workflow/,
+    );
+  }
+  assert.match(read(path("docs/skills.md")), /Find slow code/);
+  assert.match(read(path("docs/playbooks.md")), /Extra workflow/);
+  assert.match(read(path("docs/translation-queue.md")), /extra-1/);
+  const f = path("adapters/zh.json"),
+    dict = json(f);
+  dict.skills["extra-1"] = { label: "查找慢代码" };
+  write(f, dict);
+  run("build");
+  run("validate");
+  assert.doesNotMatch(read(path("docs/translation-queue.md")), /extra-1/);
+  assert.match(read(path("docs/skills.md")), /查找慢代码/);
+});
+test("unsafe capabilities, implicit triggers, broken references and missing protected adaptations stop the build", (t) => {
+  const { path, skill, run } = market(t);
+  skill("extra");
+  const f = path("upstream/pstack/skills/extra/SKILL.md"),
+    text = read(f);
+  write(f, text.replace("true", "false"));
+  assert.throws(() => run("build"), /extra.*invocation/);
+  write(f, text + "\n[external](javascript:alert)\n");
+  assert.throws(() => run("build"), /external|javascript/);
+  write(f, text + "\n[broken](missing.md)\n");
+  run("build");
+  assert.throws(() => run("validate"), /missing.md/);
+  write(f, text);
+  const role = path("upstream/pstack/agents/example.md");
+  write(role, "---\nname: example\ndescription: test\ntools: All\n---\n");
+  assert.throws(() => run("build"), /example.*tools/);
+  rmSync(role);
+  const play = path(
+    "upstream/pstack/skills/poteto-mode/playbooks/opening-a-pr.md",
+  );
+  write(play, "Changed authorization defaults");
+  assert.throws(() => run("build"), /opening-a-pr/);
+  rmSync(path("upstream/pstack/skills/poteto-help"), { recursive: true });
+  assert.throws(() => run("build"), /poteto-help/);
+});

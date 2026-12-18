@@ -1,21 +1,103 @@
-name: Check Cursor pstack
+name: Sync Cursor PStack
 on:
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, dry-run, sync, retry, resume]
+        default: check
+      snapshot:
+        description: "retry 必填，check 展示的快照树 SHA"
+        type: string
+      expected:
+        description: "resume 必填，审核过的分支 HEAD"
+        type: string
+      version:
+        description: "resume 可选，破坏性变更确认版本 x.y.z"
+        type: string
+permissions: {}
 concurrency:
   group: pstack-upstream
   cancel-in-progress: false
-permissions: {}
+env:
+  MODE: ${{ inputs.mode || 'sync' }}
 jobs:
   check:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
+      pull-requests: read
     outputs:
-      changed: ${{ steps.compare.outputs.changed }}
+      action: ${{ steps.plan.outputs.action }}
+      digest: ${{ steps.plan.outputs.digest }}
+      stage: ${{ steps.plan.outputs.stage }}
+      detail: ${{ steps.plan.outputs.detail }}
+      snapshot: ${{ steps.plan.outputs.snapshot }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/network.mjs
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.snapshot }}
+          EXPECTED: ${{ inputs.expected }}
+          VERSION: ${{ inputs.version }}
+        run: PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH" node scripts/prepare.mjs
+      - uses: actions/upload-artifact@v4
+        if: env.MODE != 'check' && env.MODE != 'dry-run' && contains(fromJSON('["propose","withdraw","pause"]'), steps.plan.outputs.action)
+        with:
+          name: candidate-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/candidate
+  write:
+    needs: check
+    if: github.ref == 'refs/heads/main' && inputs.mode != 'check' && inputs.mode != 'dry-run' && contains(fromJSON('["propose","withdraw","pause"]'), needs.check.outputs.action)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      detail: ${{ steps.publish.outputs.detail }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+      - id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.check.outputs.digest }}
+        run: |
+          gh auth setup-git
+          node scripts/propose.mjs
+  incidents:
+    needs: [check, write]
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && inputs.mode != 'check' && inputs.mode != 'dry-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,113 +105,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci --ignore-scripts
-      - run: npm run validate
-      - id: compare
-        run: |
-          node scripts/sync-upstream.mjs
-          if ! git diff --quiet -- upstream.lock.json; then
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.compare.outputs.changed == 'true'
-        run: |
-          npm run build
-          npm run validate
-          npm run typecheck
-          npm test
-          git add -f -- upstream/pstack upstream.lock.json plugins/codex/pstack plugins/claude-code/pstack
-          git diff --cached --binary --full-index --no-renames > "$RUNNER_TEMP/sync.patch"
-      - uses: actions/upload-artifact@v4
-        if: steps.compare.outputs.changed == 'true'
-        with:
-          name: reviewed-input
-          path: ${{ runner.temp }}/sync.patch
-          retention-days: 1
-  report-failure:
-    needs: check
-    if: failure() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - name: Flag an existing sync PR without publishing failed inputs
+      - run: node scripts/notify.mjs
         env:
-          GH_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          echo "Sync verification failed. No patch published. See $url" >> "$GITHUB_STEP_SUMMARY"
-          number=$(gh pr list --head sync/cursor-pstack --base main --state open --json number --jq '.[0].number // empty')
-          if test -n "$number"; then
-            gh pr comment "$number" --body "New upstream check failed. This PR still contains the last validated snapshot. Inspect failed steps before merging: $url"
-          fi
-  propose:
-    needs: check
-    if: needs.check.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: reviewed-input
-          path: ${{ runner.temp }}
-      - name: Apply only allowed data paths without executing downloaded code
-        run: |
-          git apply --cached --whitespace=nowarn "$RUNNER_TEMP/sync.patch"
-          python3 - <<'PY'
-          import subprocess
-          files = subprocess.check_output(['git','diff','--cached','--no-renames','--name-only','-z']).split(b'\0')[:-1]
-          for path in files:
-              parts = path.lower().split(b'/')
-              if path != b'upstream.lock.json' and not path.startswith((b'upstream/pstack/',b'plugins/codex/pstack/',b'plugins/claude-code/pstack/')):
-                  raise ValueError('Unapproved path')
-              if any(part in (b'.git',b'.gitattributes') for part in parts):
-                  raise ValueError('Git metadata is forbidden')
-          for entry in subprocess.check_output(['git','ls-files','-s','-z']).split(b'\0')[:-1]:
-              if not entry.startswith((b'100644 ',b'100755 ')):
-                  raise ValueError('Expected a regular file')
-          PY
-      - name: Create or update one human-reviewed PR
-        env:
-          GH_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
-        run: |
-          branch=sync/cursor-pstack
-          git config user.name github-actions
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          gh auth setup-git
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-          tree=$(git write-tree)
-          parents=(-p HEAD)
-          if git rev-parse --verify -q "origin/$branch" >/dev/null; then
-            if test "$(git rev-parse "origin/$branch^{tree}")" = "$tree"; then
-              commit=$(git rev-parse "origin/$branch")
-            else
-              parents+=(-p "origin/$branch")
-            fi
-          fi
-          if test -z "${commit:-}"; then
-            commit=$(git commit-tree "$tree" "${parents[@]}" -m 'chore: sync Cursor pstack')
-            git push origin "$commit:refs/heads/$branch"
-          fi
-          {
-            echo 'Upstream snapshot and generated packages. Review skill changes, model defaults, permissions, and version bump before merging.'
-            echo "Build, reproducibility, type and fixture checks passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo '~~~'
-            node scripts/describe-sync.mjs
-            git diff --cached -- upstream.lock.json
-            echo '~~~'
-          } > "$RUNNER_TEMP/summary.md"
-          number=$(gh pr list --state open --head "$branch" --base main --json number --jq '.[0].number // empty')
-          if test -n "$number"; then
-            gh pr edit "$number" --body-file "$RUNNER_TEMP/summary.md"
-          else
-            gh pr create --base main --head "$branch" --title 'Sync Cursor pstack' --body-file "$RUNNER_TEMP/summary.md"
-          fi
+          GH_TOKEN: ${{ github.token }}
+          CHECK: ${{ needs.check.result }}
+          WRITE: ${{ needs.write.result }}
+          STAGE: ${{ needs.check.outputs.stage }}
+          SNAPSHOT: ${{ needs.check.outputs.snapshot }}
+          VERSION: ${{ needs.check.outputs.version }}
+          ACTION: ${{ needs.check.outputs.action }}
+          ERROR_DETAIL: ${{ needs.write.outputs.detail || needs.check.outputs.detail }}

@@ -27,9 +27,10 @@ export function files(root, dir = "") {
     })
     .sort();
 }
-export function digest(root) {
+export function digest(root, claudeCache = false) {
   const hash = createHash("sha256");
   for (const file of files(root)) {
+    if (claudeCache && /^\.in_use\/\d+$/.test(file)) continue;
     const path = join(root, file);
     const bytes = readFileSync(path);
     hash

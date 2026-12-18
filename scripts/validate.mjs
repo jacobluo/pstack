@@ -11,21 +11,23 @@ import {
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 
+const only = process.argv[3];
 const root = resolve(process.argv[2] || ".");
 const reference = mkdtempSync(join(tmpdir(), "pstack-reference-"));
 const errors = [];
 const source = "upstream/pstack";
 const lock = json("upstream.lock.json");
-const skills = readdirSync(source + "/skills");
 const checks = [
-  [skills.length, 60, "skills"],
-  [skills.filter((x) => x.startsWith("principle-")).length, 24, "principles"],
   [
-    readdirSync(source + "/skills/poteto-mode/playbooks").length,
-    22,
-    "playbooks",
+    json("package-lock.json").version,
+    json("package.json").version,
+    "lock version",
   ],
-  [readdirSync(source + "/agents").length, 2, "agents"],
+  [
+    json("package-lock.json").packages[""].version,
+    json("package.json").version,
+    "lock root",
+  ],
   [json(source + "/plugin.json").version, lock.version, "upstream version"],
   [digest(source), lock.sha256, "snapshot"],
 ];
@@ -35,6 +37,16 @@ try {
   execFileSync(process.execPath, ["scripts/build.mjs", reference], {
     stdio: "inherit",
   });
+  for (const file of [
+    "docs/skills.md",
+    "docs/playbooks.md",
+    "docs/translation-queue.md",
+    "README.md",
+    "README.en.md",
+  ]) {
+    if (read(join(reference, file)) !== read(join(root, file)))
+      errors.push("Generated content differs: " + file);
+  }
   for (const dir of [
     "plugins/codex/pstack",
     "plugins/claude-code/pstack",
@@ -60,8 +72,9 @@ try {
         errors.push("Generated content differs: " + dir + "/" + file);
       if (!file.endsWith(".md") || !existsSync(got)) continue;
       const text = read(got);
+      if (only === "generate") continue;
       for (const [, href] of text.matchAll(/\]\(([^\s)#?]+)/g)) {
-        if (/^[a-z][\w+.-]*:/i.test(href)) continue;
+        if (/^https?:\/\//i.test(href)) continue;
         const dest = resolve(dirname(got), href);
         if (
           (dest !== actual && !dest.startsWith(actual + sep)) ||

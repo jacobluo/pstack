@@ -4,15 +4,7 @@ import { join, dirname } from "node:path";
 import { parse } from "yaml";
 import { read, write, json, files, digest } from "./files.mjs";
 
-const labels = new Map(
-  read("docs/skills.md")
-    .split("\n")
-    .filter((line) => line.startsWith("| `"))
-    .map((line) => {
-      const [, key, label] = line.split("|").map((s) => s.trim());
-      return [key.slice(1, -1), label];
-    }),
-);
+import { guard, inventory, generateDocs } from "./catalog.mjs";
 const source = "upstream/pstack";
 const lock = json("upstream.lock.json");
 if (digest(source) !== lock.sha256)
@@ -33,6 +25,9 @@ const manifest = {
 };
 const market = { name: "pstack-plugins" };
 const out = process.argv[2] || ".";
+const index = inventory();
+guard(index);
+const { labels, help } = generateDocs(out, index, version, lock.version);
 function build(host) {
   const codex = host === "codex";
   const path = "./plugins/" + host + "/pstack";
@@ -97,8 +92,7 @@ function build(host) {
         ") from this installed package. Its host mappings override Cursor instructions.\n" +
         text.slice(header[0].length),
     );
-    if (!labels.has(skill))
-      throw Error("Missing Chinese description for " + skill);
+
     if (codex)
       put(
         "skills/" + skill + "/agents/openai.yaml",
@@ -112,13 +106,19 @@ function build(host) {
       );
   }
   adapt(root, host);
+  const helpPath = "skills/poteto-help/SKILL.md";
+  put(helpPath, read(join(root, helpPath)) + help);
   for (const file of files(root).filter((p) => p.endsWith(".md"))) {
     const text = read(join(root, file));
     const linked = text.replace(
       /\]\(([^)\s#?]+)([^)\s]*)\)/g,
       (link, href, tail) => {
-        if (href.includes(":")) return link;
+        if (/^https?:\/\//i.test(href)) return link;
+        if (href.includes(":") || /^(?:[\\/]|.*%(?:2e|2f|5c))/i.test(href))
+          throw Error("Unsafe link " + file + " " + href);
         const target = join(dirname(file), href);
+        if (target.startsWith("../") || target === "..")
+          throw Error("Unsafe link " + file + " " + href);
         if (existsSync(join(root, target)) || !existsSync(join(source, target)))
           return link;
         return (

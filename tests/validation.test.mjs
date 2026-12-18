@@ -21,14 +21,17 @@ test("validator catches removed resources, inverted policy and broken links in a
   const ok = check();
   assert.equal(ok.status, 0, ok.stderr);
   const base = join(dir, "plugins/codex/pstack/skills");
-  rmSync(join(base, "tdd/SKILL.md"));
+  rmSync(join(base, "poteto-help/SKILL.md"));
   const yaml = join(base, "poteto-mode/agents/openai.yaml");
   writeFileSync(yaml, readFileSync(yaml, "utf8").replace("false", "true"));
-  appendFileSync(join(base, "recall/SKILL.md"), "\n[broken](missing.md)\n");
+  appendFileSync(
+    join(base, "setup-pstack/SKILL.md"),
+    "\n[broken](missing.md)\n",
+  );
   const bad = check();
   assert.notEqual(bad.status, 0);
   for (const path of [
-    "tdd/SKILL.md",
+    "poteto-help/SKILL.md",
     "poteto-mode/agents/openai.yaml",
     "missing.md",
   ])

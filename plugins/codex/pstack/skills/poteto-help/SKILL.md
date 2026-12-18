@@ -143,3 +143,69 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 ## Reply
 
 Lead with the answer. Give at most one example prompt in a code block, adapted from [`references/recipes.md`](references/recipes.md) when one fits, then the link to that file. Keep it short unless the user asked for the whole map.
+
+
+## Installed catalog · 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色
+
+- `poteto-mode` · 选择并执行适合当前任务的工程流程
+- `poteto-help` · 从当前任务推荐技能和使用方法
+- `setup-pstack` · 设置各角色模型和推理预算
+- `in-your-own-words` · 复述目标并对齐理解
+- `sharpen` · 把模糊提示改成可验证的任务
+- `reframe` · 从现有证据重新界定问题
+- `how` · 追踪实现的运行过程
+- `why` · 从历史记录还原设计原因
+- `recall` · 从当前项目历史找回工作上下文
+- `ketchup` · 汇总本次对话的进展与待定项
+- `ketchup-video` · 将阶段进展制作成带字幕的短片
+- `blast-radius` · 用运行证据检查变更影响范围
+- `architect` · 在编码前明确接口和边界
+- `arena` · 比较多份独立方案并整合优点
+- `swarm` · 并行分派独立子任务并汇总结果
+- `interrogate` · 独立复核差异并复现问题
+- `automate-me` · 从工作习惯提炼个人技能
+- `make-bot-ui` · 规划带交互控件的机器人界面
+- `reflect` · 把经验转为可复用的改进
+- `correct` · 找到重复错误的结构性原因
+- `no-prose` · 用自动检查替代冗余说明
+- `teach` · 结合实现与历史讲解一个子系统
+- `tdd` · 先复现失败再交付修复
+- `benchmark-checklist` · 审核性能数据和实验口径
+- `no-comments` · 检查注释价值并清理多余内容
+- `typescript-best-practices` · 检查 TypeScript 类型边界
+- `figure-it-out` · 为新任务设计可审计的工作流
+- `show-me-your-work` · 记录可复核的决策依据
+- `create-verification-skill` · 创建应用行为验证技能
+- `maintain-verification-skill` · 校正过时的验证技能
+- `create-formal-verification-skill` · 为关键性质创建形式化验证
+- `maintain-formal-verification-skill` · 随实现更新形式化验证
+- `statechart` · 绘制事件与状态迁移图
+- `unslop` · 精简重复和空泛表达
+- `bro` · 用通俗语言复述上一个回答
+- `technical-writing` · 按读者任务组织技术文档
+- `principle-attack-the-premise` · 检验任务的前提
+- `principle-boundary-discipline` · 核对边界和输入约束
+- `principle-build-the-lever` · 把重复步骤做成可复用工具
+- `principle-encode-lessons-in-structure` · 用结构约束防止重复失误
+- `principle-exhaust-the-design-space` · 系统比较可行设计
+- `principle-experience-first` · 从用户体验检查设计
+- `principle-explain-the-number` · 追溯指标的计算依据
+- `principle-fix-root-causes` · 定位根因和复发条件
+- `principle-foundational-thinking` · 从核心数据结构推导方案
+- `principle-guard-the-context-window` · 控制输入规模并保留关键上下文
+- `principle-laziness-protocol` · 优先复用或移除多余工作
+- `principle-make-operations-idempotent` · 检查重复执行是否安全
+- `principle-migrate-callers-then-delete-legacy-apis` · 先迁移调用方再移除旧接口
+- `principle-minimize-reader-load` · 降低阅读和理解成本
+- `principle-model-the-domain` · 统一领域概念及表达
+- `principle-never-block-on-the-human` · 找出等待确认时可独立完成的工作
+- `principle-outcome-oriented-execution` · 按实际结果检查交付
+- `principle-prove-it-works` · 检查运行证据是否充分
+- `principle-redesign-from-first-principles` · 从基本约束重建设计
+- `principle-separate-before-serializing-shared-state` · 先隔离共享状态再考虑串行
+- `principle-sequence-verifiable-units` · 将任务拆成可验证阶段
+- `principle-subtract-before-you-add` · 在扩展前检查可删减项
+- `principle-test-behavior-not-implementation` · 从外部行为审查测试
+- `principle-type-system-discipline` · 用类型约束非法状态
+
+Playbooks · authoring-a-skill, autonomous-run, autopilot-full, autopilot-stack, babysit, bug-fix, eval, feature, hillclimb, investigation, multi-phase-plan, opening-a-pr, pause-safely, perf-issue, prototype, refactoring, runtime-forensics, session-pickup, shipping, trace-forensics, visual-parity, worktree-cleanup

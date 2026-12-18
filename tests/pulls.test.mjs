@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { github, bot } from "../scripts/github.mjs";
+import { observe, publishReport } from "../scripts/pulls.mjs";
+test("one bot report preserves human text, labels and observed pause until explicit resume", async () => {
+  let pulls = [],
+    comments = [];
+  const api = github("test/repo", "", async (url, options) => {
+    const path = new URL(url).pathname.replace("/repos/test/repo/", "");
+    const data = JSON.parse(options.body || "{}");
+    if (options.method === "GET") {
+      if (path === "pulls") return Response.json(pulls);
+      if (path === "issues/1/comments") return Response.json(comments);
+      if (path.endsWith("/comments")) return Response.json([]);
+    }
+    if (path === "pulls" && options.method === "POST") {
+      const pr = {
+        ...data,
+        head: { repo: { full_name: "test/repo" }, sha: "b".repeat(40) },
+        number: 1,
+        state: "open",
+        labels: [{ name: "human" }],
+        user: { login: bot },
+      };
+      pulls.push(pr);
+      return Response.json(pr);
+    }
+    if (path === "issues/1/comments") {
+      let msg = { ...data, id: 2, user: { login: bot } };
+      comments.push(msg);
+      return Response.json(msg);
+    }
+    if (path === "issues/comments/2")
+      return Response.json(Object.assign(comments[0], data));
+    if (path === "issues/1/labels") {
+      for (const name of data.labels)
+        if (!pulls[0].labels.some((l) => l.name === name))
+          pulls[0].labels.push({ name });
+      return Response.json([]);
+    }
+    if (path.startsWith("issues/1/labels/")) {
+      pulls[0].labels = pulls[0].labels.filter(
+        (l) => l.name !== path.split("/").pop(),
+      );
+      return Response.json([]);
+    }
+    if (path === "pulls/1") return Response.json(Object.assign(pulls[0], data));
+    return new Response(null, { status: 404 });
+  });
+  const head = "b".repeat(40);
+  const plan = {
+    action: "propose",
+    base: "a".repeat(40),
+    snapshot: "c".repeat(40),
+    tree: "d".repeat(40),
+    version: "0.1.1",
+    report: "修复",
+    labels: ["upstream-sync", "needs-translation"],
+    run: "test",
+    head: "",
+    pr: 0,
+  };
+  await publishReport(api, plan, head);
+  pulls[0].body += "维护者备注";
+  const state = await observe(api, head);
+  assert.equal(state.receipt.head, head);
+  await publishReport(
+    api,
+    { ...plan, ...state, action: "pause", reason: "人工接管" },
+    head,
+  );
+  assert.ok((await observe(api, head)).paused);
+  pulls[0].labels = pulls[0].labels.filter((l) => l.name !== "sync-paused");
+  assert.ok((await observe(api, head)).paused);
+  await publishReport(
+    api,
+    {
+      ...plan,
+      ...(await observe(api, head)),
+      action: "propose",
+      labels: ["upstream-sync"],
+      mode: "resume",
+    },
+    head,
+  );
+  assert.equal(pulls.length, 1);
+  assert.equal(comments.length, 1);
+  assert.match(pulls[0].body, /维护者备注/);
+  assert.deepEqual(
+    pulls[0].labels.map((l) => l.name),
+    ["human", "upstream-sync"],
+  );
+  pulls[0].state = "closed";
+  assert.equal((await observe(api, head)).rejected, plan.snapshot);
+});

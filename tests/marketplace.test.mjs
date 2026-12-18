@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
-test("one marketplace exposes both standalone packages at version 0.1.0", () => {
+test("one marketplace exposes both standalone packages at the candidate version", () => {
   for (const [host, index] of [
     ["codex", ".agents/plugins"],
     ["claude-code", ".claude-plugin"],
@@ -22,7 +22,12 @@ test("one marketplace exposes both standalone packages at version 0.1.0", () => 
     );
     assert.equal(manifest.version, json("package.json").version);
     assert.equal(manifest.name, "pstack");
-    assert.equal(readdirSync(join(root, "skills")).length, 60);
+    for (const dir of ["skills", "skills/poteto-mode/playbooks"]) {
+      assert.deepEqual(
+        readdirSync(join(root, dir)).sort(),
+        readdirSync(join("upstream/pstack", dir)).sort(),
+      );
+    }
     for (const file of [
       "LICENSE",
       "NOTICE",
@@ -51,7 +56,9 @@ test("only setup matches implicitly, installed skills load native policy and rol
       if (enabled) implicit.push(name);
     }
     assert.deepEqual(implicit, ["setup-pstack"]);
-    for (const role of ["poteto-agent", "comment-sicko"]) {
+    for (const role of readdirSync("upstream/pstack/agents").map((file) =>
+      file.slice(0, -3),
+    )) {
       const md = readFileSync(root + "/agents/" + role + ".md", "utf8");
       assert.doesNotMatch(md, /^model:|^is_background:/m);
       if (host === "codex")

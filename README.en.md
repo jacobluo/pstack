@@ -1,6 +1,6 @@
 # PStack Plugins
 
-An independent community adaptation of [Lauren Tan’s pstack](https://github.com/cursor/plugins/tree/main/pstack) for Codex and Claude Code. Both catalogs offer the same plugin with 60 skills, including 24 principles, 22 playbooks and two agent roles. [中文](README.md)
+An independent community adaptation of [Lauren Tan’s pstack](https://github.com/cursor/plugins/tree/main/pstack) for Codex and Claude Code. Both catalogs offer the same plugin with 60 skills, including 24 principles, 22 playbooks and 2 agent roles. [中文](README.md)
 
 From a checkout containing the generated packages, choose one CLI. Once the repository is published you can replace the local path with `jacobluo/pstack`.
 

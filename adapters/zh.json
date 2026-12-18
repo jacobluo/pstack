@@ -1,0 +1,498 @@
+{
+  "skills": {
+    "poteto-mode": {
+      "label": "选择并执行适合当前任务的工程流程",
+      "example": "先复现购物车扣减异常，再修复",
+      "impact": "取决于工作流",
+      "source": "c842bc708633b4a79930232bd53723dd3c223e0abbf87cfc8938b2716cacf279"
+    },
+    "poteto-help": {
+      "label": "从当前任务推荐技能和使用方法",
+      "example": "怎样定位慢查询",
+      "impact": "读取说明",
+      "source": "2a0df26620ab9e82668cd9249f5ec130aa7ce87a241a3085d7c68078b3e691d5"
+    },
+    "setup-pstack": {
+      "label": "设置各角色模型和推理预算",
+      "example": "预览低预算设置",
+      "impact": "确认后写专属配置",
+      "source": "2706829d13243fbd9793b71b8ffd515e3039fea0cc086f1058f3b7a84ac6f800"
+    },
+    "in-your-own-words": {
+      "label": "复述目标并对齐理解",
+      "example": "先说说你理解的交付范围",
+      "impact": "对话",
+      "source": "708e558dba564396e390f8416936f0f78958853468ab217a4f16b77e7463377a"
+    },
+    "sharpen": {
+      "label": "把模糊提示改成可验证的任务",
+      "example": "改写“优化首页”",
+      "impact": "生成提示词",
+      "source": "e152dfa326db773013556e5fe051f2deb90d20b9ece8c443f235e0fc3df065ff"
+    },
+    "reframe": {
+      "label": "从现有证据重新界定问题",
+      "example": "我想做的工具属于哪类",
+      "impact": "可查资料",
+      "source": "ce4f8c522b8586cc347f7bdfe0073cd4881c6ecde8d1d3c13dde2c9bdbf8a9a9"
+    },
+    "how": {
+      "label": "追踪实现的运行过程",
+      "example": "登录态如何续期",
+      "impact": "读代码",
+      "source": "57cea7d7139b366bee97a502c7208ddeb7cdef78087c32c0bfec4c0aaaa8c0a3"
+    },
+    "why": {
+      "label": "从历史记录还原设计原因",
+      "example": "为什么去掉重试",
+      "impact": "Git 与 PR 记录",
+      "source": "fb6a9fef9be37ff799593b7cf090f8038ae621eb0c8e8ec9b1a38d16ffceb533"
+    },
+    "recall": {
+      "label": "从当前项目历史找回工作上下文",
+      "example": "上周对账做到哪了",
+      "impact": "本机历史，Node",
+      "source": "f7a6e03e0605b7d28a9b5bd7da086533d3cca941c05d1ace6f13bab3fa8b3c99"
+    },
+    "ketchup": {
+      "label": "汇总本次对话的进展与待定项",
+      "example": "离开期间有什么变化",
+      "impact": "当前对话",
+      "source": "19b29983ea6d59ba79e067c710fdc7071b8e39342d7ecfeeb91a047f461fa80b"
+    },
+    "ketchup-video": {
+      "label": "将阶段进展制作成带字幕的短片",
+      "example": "给评审录一段摘要",
+      "impact": "媒体工具，写文件",
+      "source": "f2b126d776274995f5e972537dc6639ac47b414ab7d81fde5598721d89cdaed2"
+    },
+    "blast-radius": {
+      "label": "用运行证据检查变更影响范围",
+      "example": "改状态枚举会影响哪些消费者",
+      "impact": "检索与测试",
+      "source": "d74c9b9a1e1d9c0d4e0cac8fb3eedacb941f66d8849e1d769a7b4323bd49aee6"
+    },
+    "architect": {
+      "label": "在编码前明确接口和边界",
+      "example": "设计购物车扣减接口",
+      "impact": "读取约束",
+      "source": "7ed4b89a0a3869648daf465cb378aeeed317cc544b80ab7ea805a1765780a8d1"
+    },
+    "arena": {
+      "label": "比较多份独立方案并整合优点",
+      "example": "对比两种缓存实现",
+      "impact": "子代理和隔离工作区",
+      "source": "a37807826c8a3d79ee6f12a40565223f8c76e61591331415bce36fce18b6febe"
+    },
+    "swarm": {
+      "label": "并行分派独立子任务并汇总结果",
+      "example": "分别检查 API 和测试",
+      "impact": "子代理，可能改文件",
+      "source": "e43041d96a1ff167a42c8fbc605ef5944dbd3bd3ed6745c3fd345ce6d1e6d97c"
+    },
+    "interrogate": {
+      "label": "独立复核差异并复现问题",
+      "example": "检查本次改动的边界错误",
+      "impact": "子代理和测试",
+      "source": "87fa1682ba12208b56a65e31e457defc2b6528d2860603d61e251bb9531e7920"
+    },
+    "automate-me": {
+      "label": "从工作习惯提炼个人技能",
+      "example": "总结常用排障步骤",
+      "impact": "历史，确认后写技能",
+      "source": "8c3dfdd9fa06633eeae2fd28436286a7c17e52d6f7a6a45baceec7117468260e"
+    },
+    "make-bot-ui": {
+      "label": "规划带交互控件的机器人界面",
+      "example": "列出构建状态页需要的事件",
+      "impact": "Cursor 专用步骤受限",
+      "source": "26d34eb28aa3176ddc03e402bdc04bf1c4a362a98d52d0eb8755c86f1cc1f776"
+    },
+    "reflect": {
+      "label": "把经验转为可复用的改进",
+      "example": "提取这次发布的教训",
+      "impact": "确认后改指令",
+      "source": "a82e3e6ea32327657f2555994edb26283847b5ef16fc4674ededfb41c28672ea"
+    },
+    "correct": {
+      "label": "找到重复错误的结构性原因",
+      "example": "防止再次漏写权限条件",
+      "impact": "可能修改代码与测试",
+      "source": "0f87f42f317caafbda6fda074a3809264298b94a98989eb17cf5a03d29868caa"
+    },
+    "no-prose": {
+      "label": "用自动检查替代冗余说明",
+      "example": "精简重复的开发约束",
+      "impact": "对照测试，可能改文档",
+      "source": "61020c242fd4551cc2ca539baa7f6d4eebe72f3f91d0a1e7c42ac948c74d663c"
+    },
+    "teach": {
+      "label": "结合实现与历史讲解一个子系统",
+      "example": "教我理解调度器",
+      "impact": "代码与历史",
+      "source": "bf56cee3e4fd5d61d7505ec273af9544d0db872d65e2f5cc645df1fce3748430"
+    },
+    "tdd": {
+      "label": "先复现失败再交付修复",
+      "example": "为零库存添加回归测试",
+      "impact": "编辑和测试",
+      "source": "489e9bf1d426c2bd91f4c090c0c7bfe4629fec4b4ba6b2bce610bd07f4ef992c"
+    },
+    "benchmark-checklist": {
+      "label": "审核性能数据和实验口径",
+      "example": "检查延迟降低三成的结论",
+      "impact": "数据与基准测试",
+      "source": "efe079e46fefff6471d8e130f3d567d4c3888657fda042a54b153b716058ac8c"
+    },
+    "no-comments": {
+      "label": "检查注释价值并清理多余内容",
+      "example": "审查新加的注释",
+      "impact": "评审代理和编辑",
+      "source": "6d6b03bc0298c3fc0dab80876695d600095acedf9ec31fb465a0efaf6dba1fc8"
+    },
+    "typescript-best-practices": {
+      "label": "检查 TypeScript 类型边界",
+      "example": "消除接口中的隐式 any",
+      "impact": "代码与类型检查",
+      "source": "21ce71b72e9536e5441cc4a03baa7413930c3742cc94e594cf19ea2167d6cea6"
+    },
+    "figure-it-out": {
+      "label": "为新任务设计可审计的工作流",
+      "example": "为数据回填设计验收流程",
+      "impact": "读需求",
+      "source": "d3832df0b55de1df6a2493b307749f67dc80f063ba2148fa049f50e516850da3"
+    },
+    "show-me-your-work": {
+      "label": "记录可复核的决策依据",
+      "example": "记录方案和取舍",
+      "impact": "写 TSV",
+      "source": "83088329463f7b01a5814adc4d6b2e309e893dbbfefbfd600bccdf5c23ce46ab"
+    },
+    "create-verification-skill": {
+      "label": "创建应用行为验证技能",
+      "example": "自动验证结账路径",
+      "impact": "写技能和运行测试",
+      "source": "7a24c3613cd8bad9bcdfc3c2ead721c27d1f6c1af78674a86bd240f8573a7dba"
+    },
+    "maintain-verification-skill": {
+      "label": "校正过时的验证技能",
+      "example": "更新新版登录验证",
+      "impact": "写技能和运行测试",
+      "source": "52a823b3b36bccddc3f40d320cf0a99da6243a6fc928d89f081308b21b97ae80"
+    },
+    "create-formal-verification-skill": {
+      "label": "为关键性质创建形式化验证",
+      "example": "证明状态不会倒退",
+      "impact": "视任务需要 TLC 或 Lean",
+      "source": "6394f70009d7e361c766071c706f3d3b6b061d0412fd0f1759082b70dee4b6b2"
+    },
+    "maintain-formal-verification-skill": {
+      "label": "随实现更新形式化验证",
+      "example": "适配新状态",
+      "impact": "证明工具与编辑",
+      "source": "4dfc08e13517e5177e8c6c7783cb91254b1c31b1af1f2191931522b48aa8fc11"
+    },
+    "statechart": {
+      "label": "绘制事件与状态迁移图",
+      "example": "画订单状态图",
+      "impact": "输出 Mermaid",
+      "source": "362ce17b2d47e72a7af6cac1d4e12435f251cd56a79e21ef7957ffeda180e1aa"
+    },
+    "unslop": {
+      "label": "精简重复和空泛表达",
+      "example": "精简发布说明",
+      "impact": "文本编辑",
+      "source": "b67767447ed7d7d23f532be15c030e1baf3e96f799068cb858e8d4c2e6e554a7"
+    },
+    "bro": {
+      "label": "用通俗语言复述上一个回答",
+      "example": "简单解释刚才的结论",
+      "impact": "对话",
+      "source": "5f8047ee6241f8dc5625c2e74e044224ee302497e40981bcbf77794afc366d9d"
+    },
+    "technical-writing": {
+      "label": "按读者任务组织技术文档",
+      "example": "写部署操作手册",
+      "impact": "文档编辑",
+      "source": "2f041b410512666d132e07e6bad66f44aea970f826c96a9d13590b8d8dcd8b7b"
+    },
+    "principle-attack-the-premise": {
+      "label": "检验任务的前提",
+      "example": "真的需要队列吗",
+      "impact": "读需求",
+      "source": "d8accbb86f1d9ce11b5bc02922aa67b3cd48498381b418b00ee474aac31c1569"
+    },
+    "principle-boundary-discipline": {
+      "label": "核对边界和输入约束",
+      "example": "谁校验外部输入",
+      "impact": "读代码",
+      "source": "3472298b410a4b03db19833b0585a8f9ad36bc58dc84f46310bd1412322c4e2a"
+    },
+    "principle-build-the-lever": {
+      "label": "把重复步骤做成可复用工具",
+      "example": "哪些检查应脚本化",
+      "impact": "读流程",
+      "source": "aec21cfcf9429ad38e16037aca1967720bcaf1bd1ed5f533001c637cb5ac2634"
+    },
+    "principle-encode-lessons-in-structure": {
+      "label": "用结构约束防止重复失误",
+      "example": "能否用类型约束状态",
+      "impact": "读代码",
+      "source": "0f31995e5c772585050135c0b8105c2a5c00f59587f4cc1e9128c170e4f583c3"
+    },
+    "principle-exhaust-the-design-space": {
+      "label": "系统比较可行设计",
+      "example": "还有哪些缓存策略",
+      "impact": "读需求",
+      "source": "f5f3204bbc00757b226ece07d5e7196721a4eefb3f34e05d21eada079adff1b7"
+    },
+    "principle-experience-first": {
+      "label": "从用户体验检查设计",
+      "example": "失败时用户看到什么",
+      "impact": "读流程",
+      "source": "78d5ce2c16ae7db72a6c52a9f0b7ac9c3516a51d3dfe43c7b8acab157b2e2c45"
+    },
+    "principle-explain-the-number": {
+      "label": "追溯指标的计算依据",
+      "example": "这个百分比如何得到",
+      "impact": "读数据",
+      "source": "a983fa2aacec4d9ed07c8a2360690357e5c8db67cdfe29a58d1529b4af690418"
+    },
+    "principle-fix-root-causes": {
+      "label": "定位根因和复发条件",
+      "example": "重试掩盖了什么",
+      "impact": "读日志",
+      "source": "f465e6bebace14bc075e418d58debf2c4bd799c27effc0643ce9251c252c6430"
+    },
+    "principle-foundational-thinking": {
+      "label": "从核心数据结构推导方案",
+      "example": "队列应保存哪些状态",
+      "impact": "读需求",
+      "source": "8d601afacaba2bb53007c03ebd27f8a0bf89957743872ff2e147589430afffee"
+    },
+    "principle-guard-the-context-window": {
+      "label": "控制输入规模并保留关键上下文",
+      "example": "哪些日志可以筛选",
+      "impact": "读上下文",
+      "source": "a7d49385e0e386fd48cd47515e477ae114d280b34da819837ffea01b0c268d83"
+    },
+    "principle-laziness-protocol": {
+      "label": "优先复用或移除多余工作",
+      "example": "哪些逻辑可以删",
+      "impact": "读代码",
+      "source": "ded3289907fa9246496576ec3dfdd9c416fd59c2def8361b8add6fcdb6f45546"
+    },
+    "principle-make-operations-idempotent": {
+      "label": "检查重复执行是否安全",
+      "example": "重试会重复扣款吗",
+      "impact": "读代码",
+      "source": "781ff0076a076139ae644881a8a5fdb683ac69f8b7df56a6f01c372d2c9f851c"
+    },
+    "principle-migrate-callers-then-delete-legacy-apis": {
+      "label": "先迁移调用方再移除旧接口",
+      "example": "还有谁调用旧入口",
+      "impact": "搜索代码",
+      "source": "74525eea31fcfdc771c97d728467fe3fdfaafc8475cac2692acec81ed426fc47"
+    },
+    "principle-minimize-reader-load": {
+      "label": "降低阅读和理解成本",
+      "example": "哪段描述最难理解",
+      "impact": "读文档",
+      "source": "ec99b280f0c3749e581d05192beb13ac81ea9f68f1d3a4ac43d9d72db0d23aa0"
+    },
+    "principle-model-the-domain": {
+      "label": "统一领域概念及表达",
+      "example": "订单和支付是什么关系",
+      "impact": "读模型",
+      "source": "c9f5ef3bde25cfc3df67c2014a1b864e3fd19e4c84378dc496fc6c1eb78dd8b9"
+    },
+    "principle-never-block-on-the-human": {
+      "label": "找出等待确认时可独立完成的工作",
+      "example": "审核期间能先验证什么",
+      "impact": "读计划",
+      "source": "e10e373162aa021d6482dc43dd77fd8f682ec0220ce268fd237adeb6155eef83"
+    },
+    "principle-outcome-oriented-execution": {
+      "label": "按实际结果检查交付",
+      "example": "用户怎样确认已修复",
+      "impact": "读验收项",
+      "source": "5bd9161332033ff6d9f983db1792178237d553cc040a74302392ed4c1d82fcf5"
+    },
+    "principle-prove-it-works": {
+      "label": "检查运行证据是否充分",
+      "example": "哪些结论仍是假设",
+      "impact": "读证据",
+      "source": "02bca2f92253cf2cc49b74da76a12eaf865bc8594194bd0c17268fbd1907dc30"
+    },
+    "principle-redesign-from-first-principles": {
+      "label": "从基本约束重建设计",
+      "example": "从零设计需要哪些接口",
+      "impact": "读需求",
+      "source": "f5a2ff40fc12bd29b3a80d12b517ed788fedae1d53429207b747e486eb33a58c"
+    },
+    "principle-separate-before-serializing-shared-state": {
+      "label": "先隔离共享状态再考虑串行",
+      "example": "哪些锁可以用隔离替代",
+      "impact": "读并发代码",
+      "source": "86b248f6be5372e18b6b5700fc8aae8c49075e9c5d8d3bd48d708603a4a287ee"
+    },
+    "principle-sequence-verifiable-units": {
+      "label": "将任务拆成可验证阶段",
+      "example": "怎样逐步替换存储",
+      "impact": "读计划",
+      "source": "607303e44d526b74a9b60e015fc8ed56f228c43af40ef2dd21c46997192d04c4"
+    },
+    "principle-subtract-before-you-add": {
+      "label": "在扩展前检查可删减项",
+      "example": "新配置能否省掉",
+      "impact": "读设计",
+      "source": "fb096ce561e975f4c5fcded77ef2c35fd1b81e31ee89ad5984be6da8f2b4e4d8"
+    },
+    "principle-test-behavior-not-implementation": {
+      "label": "从外部行为审查测试",
+      "example": "测试能经受重构吗",
+      "impact": "读测试",
+      "source": "0e59b5cb913b13182311ebfa6a4c2d95a57ab51f2ad1c9a0bbdfca6ca7406d98"
+    },
+    "principle-type-system-discipline": {
+      "label": "用类型约束非法状态",
+      "example": "这个空值分支合理吗",
+      "impact": "读类型",
+      "source": "2831590c67310c11dc1d2e2ca2c4cf93891b1cd983b7bb474bcf4c4cd0488605"
+    }
+  },
+  "playbooks": {
+    "investigation": {
+      "label": "只读调查",
+      "example": "找到请求慢的原因",
+      "impact": "搜索源码",
+      "source": "1009fdb6596a9c06cb93e224ec86bfb60226f2c603474c968a4f2c2983e96a69"
+    },
+    "bug-fix": {
+      "label": "复现并修复",
+      "example": "修复空列表崩溃",
+      "impact": "修改与测试",
+      "source": "eef68686ea0128d36979c39ce88f5cd5c248eb4e58f1ca3229692b9902961170"
+    },
+    "perf-issue": {
+      "label": "对比性能基线",
+      "example": "降低查询耗时",
+      "impact": "基准与修改",
+      "source": "0eb3130e34798cdc0971eb1b3582856cb81023ccab0abeb64301458660be15a1"
+    },
+    "hillclimb": {
+      "label": "多轮优化单个指标",
+      "example": "逐步压缩包体",
+      "impact": "多轮测试和本地提交",
+      "source": "a1d71e026d648991646533539939641f33508d5a02340f5041482ddd58116216"
+    },
+    "runtime-forensics": {
+      "label": "查找运行时异常",
+      "example": "定位内存增长",
+      "impact": "运行与采样",
+      "source": "79634d9bbc1a6fef3fa5c852c1c723d525f7fab45568e9637121e4afc058405f"
+    },
+    "trace-forensics": {
+      "label": "分析已有采样",
+      "example": "分析 CPU profile",
+      "impact": "读取采样",
+      "source": "a2d5e20b544835755407b9bdd945e2b595d2e5f826b44c438cbadf92e7efd797"
+    },
+    "feature": {
+      "label": "开发新能力",
+      "example": "增加批量导出",
+      "impact": "修改与测试",
+      "source": "beb7b527049eab12052deac8a32e6ee7f6cf26e7ebffb3c3f5d6cead1ec7df7e"
+    },
+    "refactoring": {
+      "label": "保持外部行为重构",
+      "example": "拆分过长模块",
+      "impact": "修改与回归",
+      "source": "f11ff3c3ff0ea09d3ce2db0a3c11be3a3c11c279c04b83324723d0e0f984755b"
+    },
+    "prototype": {
+      "label": "用原型验证取舍",
+      "example": "对比两种交互",
+      "impact": "临时文件",
+      "source": "7aa1f52c691c3d46d5afc527b23f90977fce869ce33573c73c81a4c7f0cde962"
+    },
+    "visual-parity": {
+      "label": "对齐界面",
+      "example": "对照设计稿校准间距",
+      "impact": "截图与编辑",
+      "source": "950ca51999a6454c98eee6bcbc3d1bbe501a4e3a5d5439b6f6ddc378991b256c"
+    },
+    "authoring-a-skill": {
+      "label": "编写技能",
+      "example": "为项目创建验证技能",
+      "impact": "写技能",
+      "source": "f6a13a445c360b48d6cd72780ac01955f45b82826476efe0e67c7559329407aa"
+    },
+    "eval": {
+      "label": "比较代理行为",
+      "example": "对提示词做盲测",
+      "impact": "多次模型调用",
+      "source": "196940939bf05151705705e333ef73e12beabe8c362f4a4593aa69fe6705cb9f"
+    },
+    "babysit": {
+      "label": "跟进评审与 CI",
+      "example": "跟踪当前 PR",
+      "impact": "读 PR，可选 Bun 监控，推送另授权",
+      "source": "06fed1fa997c8899d7365fb0f21c0177084fcb8d0561841d2eca753660f63a85"
+    },
+    "shipping": {
+      "label": "独立验证后交付",
+      "example": "验证可合并的 PR",
+      "impact": "合并须授权",
+      "source": "486a6211859eeacfc9a85c7a9d2632b7dddecad189a6b2551212ef274ef1d85c"
+    },
+    "autonomous-run": {
+      "label": "连续推进长任务",
+      "example": "执行迁移计划至本地验收",
+      "impact": "多阶段执行",
+      "source": "613c7b3079779ecfa27e1fb41a082711b5a1207e720b87f75c3aaa9b25aac480"
+    },
+    "autopilot-full": {
+      "label": "并行处理独立 PR",
+      "example": "分别验证三个修复",
+      "impact": "子代理，合并须授权",
+      "source": "2a8856b7e11590f6faba87c11520e0a20f46c78dbfdaac5eceab48ea308bf787"
+    },
+    "autopilot-stack": {
+      "label": "准备依赖 PR 供审核",
+      "example": "拆分有依赖的变更",
+      "impact": "推送与建 PR 须授权",
+      "source": "3dc6961df12a74a917571c21de482b42939b728cb4879d1852c51fd9fbabd152"
+    },
+    "session-pickup": {
+      "label": "恢复任务",
+      "example": "继续上次的测试",
+      "impact": "当前项目历史",
+      "source": "15a6b61eeb89e2dd66ab8254f7c6807694a06eb103342983a7620f10c942ecf9"
+    },
+    "pause-safely": {
+      "label": "暂停并记录现场",
+      "example": "记录进度后暂停",
+      "impact": "本地记录",
+      "source": "77968cfe5f4a71a8cd33e0ae8ffcdbd88dd693a212c240457773e6c40c96c21d"
+    },
+    "multi-phase-plan": {
+      "label": "规划多阶段工作",
+      "example": "拆解数据库迁移",
+      "impact": "生成计划",
+      "source": "98e0ed1acc5410fd23ed52cc399346c7c3f83f9f6f7068f8cc52d95ff84ab653"
+    },
+    "worktree-cleanup": {
+      "label": "审核工作目录占用",
+      "example": "列出可清理的目录",
+      "impact": "Git，逐项确认删除",
+      "source": "2d4d3dcc9e4ddff4770c5f2a254c7915e6bbed968861cfa0c3c45bd04f99b3a5"
+    },
+    "opening-a-pr": {
+      "label": "准备并提交评审",
+      "example": "为当前变更开 PR",
+      "impact": "Git 和 gh，须明确授权",
+      "source": "a14cf04833cd6a3eb899fb8814759c937294d0faa3da1ef09d568f45002026b4"
+    }
+  }
+}

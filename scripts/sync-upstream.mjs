@@ -10,7 +10,9 @@ import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { json, digest, write } from "./files.mjs";
 
-const { values } = parseArgs({ options: { repo: { type: "string" } } });
+const { values } = parseArgs({
+  options: { repo: { type: "string" }, inspect: { type: "boolean" } },
+});
 const file = "upstream.lock.json";
 const lock = json(file);
 const src = "upstream/pstack";
@@ -39,13 +41,19 @@ try {
     throw Error(
       "Upstream generator changed. Review and port it before syncing.",
     );
-  if (tree === lock.tree) console.log("pstack unchanged");
+  if (values.inspect) console.log(tree);
+  else if (tree === lock.tree) console.log("pstack unchanged");
   else {
     const next = join(staging, "next");
     // Materialize only plain blobs. No upstream checkout, filters, package installs or hooks.
-    for (const entry of git("ls-tree", "-rz", tree)
-      .split("\0")
-      .filter(Boolean)) {
+    const entries = git("ls-tree", "-rz", tree).split("\0").filter(Boolean);
+    const ids = entries.map((entry) => entry.split("\t")[0].split(" ")[2]);
+    const batch = execFileSync("git", ["-C", staging, "cat-file", "--batch"], {
+      input: ids.join("\n") + "\n",
+      maxBuffer: 128 * 1024 * 1024,
+    });
+    let offset = 0;
+    for (const entry of entries) {
       const match = /^(100644|100755) blob ([0-9a-f]{40})\t([^\r\n\t]+)$/.exec(
         entry,
       );
@@ -53,19 +61,32 @@ try {
         !match ||
         match[3]
           .split("/")
-          .some((part) => /^\.{1,2}$|^\.git$|^\.gitattributes$/i.test(part))
+          .some((part) =>
+            /^\.{1,2}$|^\.git(?:attributes|modules)?$|^node_modules$|^\.github$|[\\\x00-\x1f]/i.test(
+              part,
+            ),
+          )
       )
         throw Error("Unsafe upstream tree entry");
       const [, mode, oid, path] = match;
+      const start = batch.indexOf(10, offset) + 1;
+      const [id, type, size] = batch
+        .toString("ascii", offset, start - 1)
+        .split(" ");
+      if (
+        id !== oid ||
+        type !== "blob" ||
+        !Number.isSafeInteger(+size) ||
+        +size > 32 * 1024 * 1024
+      )
+        throw Error("Unsafe upstream tree entry");
+      offset = start + Number(size) + 1;
       const dest = join(next, path);
       mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(
-        dest,
-        execFileSync("git", ["-C", staging, "cat-file", "blob", oid], {
-          maxBuffer: 32 * 1024 * 1024,
-        }),
-        { flag: "wx", mode: parseInt(mode, 8) },
-      );
+      writeFileSync(dest, batch.subarray(start, offset - 1), {
+        flag: "wx",
+        mode: parseInt(mode, 8),
+      });
     }
     const version = json(join(next, "plugin.json")).version;
     if (!/^\d+\.\d+\.\d+$/.test(version))

@@ -1,0 +1,70 @@
+name: Release PStack
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "确认 main 当前版本，例如 v0.2.0"
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: pstack-release
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      revision: ${{ steps.check.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: check
+        run: node scripts/release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node scripts/network.mjs clients
+      - run: PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH" node scripts/smoke.mjs remote
+  publish:
+    needs: preflight
+    if: github.ref == 'refs/heads/main' && needs.preflight.outputs.revision == github.sha
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/release.mjs publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+  verify-published:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/network.mjs clients
+      - run: PATH="$RUNNER_TEMP/clients/node_modules/.bin:$PATH" node scripts/smoke.mjs remote
