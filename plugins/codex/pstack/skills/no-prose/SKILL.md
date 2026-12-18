@@ -4,8 +4,6 @@ description: "Audit unstructured agent-facing prose, replace enforceable rules w
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # No prose
 
 Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.

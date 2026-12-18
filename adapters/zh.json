@@ -10,7 +10,7 @@
       "label": "从当前任务推荐技能和使用方法",
       "example": "怎样定位慢查询",
       "impact": "读取说明",
-      "source": "2a0df26620ab9e82668cd9249f5ec130aa7ce87a241a3085d7c68078b3e691d5"
+      "source": "b5f2ed041a6a9954637bd6b5e3d6c51a5af5a22f02bf012e914ec5646846f8c2"
     },
     "setup-pstack": {
       "label": "设置各角色模型和推理预算",
@@ -58,13 +58,13 @@
       "label": "汇总本次对话的进展与待定项",
       "example": "离开期间有什么变化",
       "impact": "当前对话",
-      "source": "19b29983ea6d59ba79e067c710fdc7071b8e39342d7ecfeeb91a047f461fa80b"
+      "source": "744ec1f8ba33c9d57d94e5a601c8697ac41dd668d839ab78593eba8b1f4fe463"
     },
     "ketchup-video": {
       "label": "将阶段进展制作成带字幕的短片",
       "example": "给评审录一段摘要",
       "impact": "媒体工具，写文件",
-      "source": "f2b126d776274995f5e972537dc6639ac47b414ab7d81fde5598721d89cdaed2"
+      "source": "8f9467964c521d5c84dc4f08642874035a3cc897dec129c2026739533fb86001"
     },
     "blast-radius": {
       "label": "用运行证据检查变更影响范围",
@@ -124,7 +124,7 @@
       "label": "用自动检查替代冗余说明",
       "example": "精简重复的开发约束",
       "impact": "对照测试，可能改文档",
-      "source": "61020c242fd4551cc2ca539baa7f6d4eebe72f3f91d0a1e7c42ac948c74d663c"
+      "source": "82a0959acfffb609c10360bcfbb4d12f4a956c5e7592cffd83bcae23edea2e4a"
     },
     "teach": {
       "label": "结合实现与历史讲解一个子系统",
@@ -154,7 +154,7 @@
       "label": "检查 TypeScript 类型边界",
       "example": "消除接口中的隐式 any",
       "impact": "代码与类型检查",
-      "source": "21ce71b72e9536e5441cc4a03baa7413930c3742cc94e594cf19ea2167d6cea6"
+      "source": "4c9ff2431dd485e481bddc4214b966921cc1371b502d8c599eab96e3a9ab658d"
     },
     "figure-it-out": {
       "label": "为新任务设计可审计的工作流",
@@ -166,13 +166,13 @@
       "label": "记录可复核的决策依据",
       "example": "记录方案和取舍",
       "impact": "写 TSV",
-      "source": "83088329463f7b01a5814adc4d6b2e309e893dbbfefbfd600bccdf5c23ce46ab"
+      "source": "9ab62e806a4e054f7d49646024a01c77c51248068b655fb0c0814b16f86c606c"
     },
     "create-verification-skill": {
       "label": "创建应用行为验证技能",
       "example": "自动验证结账路径",
       "impact": "写技能和运行测试",
-      "source": "7a24c3613cd8bad9bcdfc3c2ead721c27d1f6c1af78674a86bd240f8573a7dba"
+      "source": "6f0fe8d946a9646fcd41c142602f4360df0138e3e9980d4c0b789906fdfafbd1"
     },
     "maintain-verification-skill": {
       "label": "校正过时的验证技能",
@@ -184,7 +184,7 @@
       "label": "为关键性质创建形式化验证",
       "example": "证明状态不会倒退",
       "impact": "视任务需要 TLC 或 Lean",
-      "source": "6394f70009d7e361c766071c706f3d3b6b061d0412fd0f1759082b70dee4b6b2"
+      "source": "176a84732fc73664f2ea1b23530d2ef4648894bb027b6e3acced3f98ac16d7ad"
     },
     "maintain-formal-verification-skill": {
       "label": "随实现更新形式化验证",
@@ -196,7 +196,7 @@
       "label": "绘制事件与状态迁移图",
       "example": "画订单状态图",
       "impact": "输出 Mermaid",
-      "source": "362ce17b2d47e72a7af6cac1d4e12435f251cd56a79e21ef7957ffeda180e1aa"
+      "source": "c5dc4966f9037c07190f2c6ed9d5a716c937f84b80da15a21fc78c8a38acb2ea"
     },
     "unslop": {
       "label": "精简重复和空泛表达",
@@ -256,7 +256,7 @@
       "label": "追溯指标的计算依据",
       "example": "这个百分比如何得到",
       "impact": "读数据",
-      "source": "a983fa2aacec4d9ed07c8a2360690357e5c8db67cdfe29a58d1529b4af690418"
+      "source": "fe299baf344103ff1fdeafcbd02430b9ee2b76d6d4f81cf750de2a43c2c0d23e"
     },
     "principle-fix-root-causes": {
       "label": "定位根因和复发条件",

@@ -4,8 +4,6 @@ description: "Use for 'why does X work this way', 'why we picked Y', design rati
 disable-model-invocation: true
 ---
 
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Why
 
 Answer from the record, not the code: read the commits and PR discussions that introduced the target and each later change, and other sources if the trail is thin. Cite what the authors wrote, mark your own inferences as inferences, and say what the record does not answer.

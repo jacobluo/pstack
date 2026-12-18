@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { parse } from "yaml";
-import { digest, read, write, json } from "./files.mjs";
+import { files, digest, read, write, json } from "./files.mjs";
 export const hash = (data) => createHash("sha256").update(data).digest("hex");
 export const groups = { skills: "技能", playbooks: "工作流", agents: "角色" };
 export const books = "skills/poteto-mode/playbooks";
@@ -13,6 +13,30 @@ const clean = (s) =>
     .trim();
 export function inventory(root = "upstream/pstack") {
   const result = {};
+  // Only include files named by the entry. A directory example is a unit.
+  // Resolve against the enumerated snapshot, never fetch links or follow paths outside it.
+  const snapshot = files(root);
+  function translationSource(path, text) {
+    const normalized = text.replace(/^name: .*$/m, "");
+    const targets = new Set();
+    for (const m of text.matchAll(/\]\(([^)#?\s]+)|`(references\/[^\s`]+)`/g)) {
+      const ref = m[1] || m[2];
+      if (ref.includes(":")) continue;
+      const target = join(dirname(path), ref);
+      for (const f of snapshot)
+        if (f === target || (target.endsWith("/") && f.startsWith(target)))
+          targets.add(f);
+    }
+    if (!targets.size) return hash(normalized);
+    return hash(
+      JSON.stringify([
+        normalized,
+        ...[...targets]
+          .sort()
+          .map((file) => [file, hash(read(join(root, file)))]),
+      ]),
+    );
+  }
   for (const kind of Object.keys(groups)) {
     const base = join(root, kind === "playbooks" ? books : kind);
     const items = (result[kind] = {});
@@ -36,7 +60,12 @@ export function inventory(root = "upstream/pstack") {
         meta.description || text.match(/^#+\s+(.+)$/m)?.[1] || id;
       items[id] = {
         title: clean(description) || id,
-        source: hash(text.replace(/^name: .*$/m, "")),
+        source: translationSource(
+          kind === "skills"
+            ? join("skills", id, "SKILL.md")
+            : join(kind === "playbooks" ? books : kind, file),
+          text,
+        ),
         content: kind === "skills" ? digest(path) : hash(text),
         meta,
       };
@@ -169,18 +198,7 @@ export function generateDocs(out, index, version, upstream) {
         " agent roles",
     ),
   );
-  return {
-    labels,
-    summary,
-    help:
-      "\n\n## Installed catalog · " +
-      summary +
-      "\n\n" +
-      [...labels].map(([id, label]) => "- `" + id + "` · " + label).join("\n") +
-      "\n\nPlaybooks · " +
-      Object.keys(index.playbooks).join(", ") +
-      "\n",
-  };
+  return { labels, summary };
 }
 export function guard(index) {
   for (const name of [
@@ -216,7 +234,8 @@ export function guard(index) {
     }
   const targets = {
     "skills/poteto-help/SKILL.md": /## Get set up[\s\S]*?## Pick a skill/,
-    "skills/setup-pstack/SKILL.md": /# Setup pstack/,
+    "skills/setup-pstack/SKILL.md":
+      /# Setup pstack[\s\S]*?### 7\. Offer[\s\S]*?### 8\. Offer/,
     "skills/poteto-mode/SKILL.md":
       /\*\*Defaults for every [\s\S]*?\*\*Fresh subagents/,
     "skills/make-bot-ui/SKILL.md":
@@ -224,8 +243,6 @@ export function guard(index) {
     [books + "/opening-a-pr.md"]:
       /Invoked at the end of every other playbook\./,
     [books + "/worktree-cleanup.md"]: /### Worktree and simulator cleanup/,
-    "docs/harness/claude-code.md":
-      /## Models[\s\S]*?## Paths[\s\S]*?\| Transcripts in /,
     "skills/poteto-mode/scripts/worktree-audit.sh":
       /# The base drives[\s\S]*?# Transcripts dir:/,
   };

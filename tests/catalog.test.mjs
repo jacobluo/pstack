@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, cpSync, rmSync, readdirSync, symlinkSync } from "node:fs";
+import {
+  statSync,
+  mkdtempSync,
+  cpSync,
+  rmSync,
+  readdirSync,
+  symlinkSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -56,7 +63,10 @@ test("new skills and playbooks ship to both hosts with traceable fallback and ca
   for (const host of ["codex", "claude-code"]) {
     const root = path("plugins/" + host + "/pstack/skills");
     assert.equal(readdirSync(root).length, count + 5);
-    assert.match(read(join(root, "poteto-help/SKILL.md")), /extra-5/);
+    assert.equal(
+      read(join(root, "extra-5/SKILL.md")),
+      read(path("upstream/pstack/skills/extra-5/SKILL.md")),
+    );
     assert.match(
       read(join(root, "poteto-mode/playbooks/extra.md")),
       /Extra workflow/,
@@ -123,4 +133,31 @@ test("an exact rename keeps the original Chinese credit after a later edit, and 
   run("build");
   assert.ok(read(path("docs/skills.md")).includes("| `new-tdd` | " + label));
   assert.match(read(path("docs/translation-queue.md")), /new-tdd.*复核/);
+});
+test("review direct dependencies once, without invalidating unrelated translations or outputs", (t) => {
+  const { path, run } = market(t);
+  run("build");
+  const dict = read(path("adapters/zh.json"));
+  const output = path("plugins/codex/pstack/skills/tdd/SKILL.md");
+  const { mtimeMs } = statSync(output);
+  const ref = path(
+    "upstream/pstack/skills/typescript-best-practices/references/patterns.md",
+  );
+  write(ref, read(ref) + "\nNew example.\n");
+  run("build");
+  const pending = read(path("docs/translation-queue.md"));
+  assert.match(pending, /typescript-best-practices.*复核/);
+  assert.equal(pending.match(/^- /gm)?.length, 1);
+  assert.equal(read(path("adapters/zh.json")), dict);
+  assert.equal(statSync(output).mtimeMs, mtimeMs);
+  run("validate");
+});
+test("unmapped host operations block generation even inside a new reference", (t) => {
+  const { path, run, skill } = market(t);
+  skill("future");
+  write(
+    path("upstream/pstack/skills/future/references/details.md"),
+    "Spawn `Task` with `subagent_type: generalPurpose`.",
+  );
+  assert.throws(() => run("build"), /future\/references\/details/);
 });

@@ -22,6 +22,7 @@ export const outputs = [
   "docs/skills.md",
   "docs/playbooks.md",
   "docs/translation-queue.md",
+  "docs/skill-portability.md",
 ];
 export const roots = [
   "plugins/codex/pstack",

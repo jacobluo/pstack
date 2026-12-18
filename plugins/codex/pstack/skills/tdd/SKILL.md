@@ -4,8 +4,6 @@ description: "Use only when the user explicitly asks for TDD, a failing test, or
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # TDD Bug Fix
 
 When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it.

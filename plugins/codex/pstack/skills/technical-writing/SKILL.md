@@ -4,8 +4,6 @@ description: "Layered technical-writing standard: Diátaxis structure, Google de
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Technical writing
 
 Write so a tired engineer understands on the first read.

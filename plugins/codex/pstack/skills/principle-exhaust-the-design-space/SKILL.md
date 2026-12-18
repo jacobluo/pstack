@@ -4,8 +4,6 @@ description: "Apply when facing a novel UI interaction or architectural decision
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Exhaust the Design Space
 
 It also applies to product design decisions where user experience depends on feel, not logic.

@@ -4,8 +4,6 @@ description: "Find what a change could break somewhere else before it ships, bey
 disable-model-invocation: true
 ---
 
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Blast radius
 
 Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.

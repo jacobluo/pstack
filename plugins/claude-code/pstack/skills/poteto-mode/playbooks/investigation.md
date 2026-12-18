@@ -1,5 +1,3 @@
-Follow the [host rules](../../../docs/harness/claude-code.md) throughout. Require explicit scope for push, PR creation and merge.
-
 ### Investigation
 
 **You own the answer. Plan, route, write.**

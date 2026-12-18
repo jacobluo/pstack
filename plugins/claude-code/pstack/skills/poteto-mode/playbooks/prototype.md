@@ -1,5 +1,3 @@
-Follow the [host rules](../../../docs/harness/claude-code.md) throughout. Require explicit scope for push, PR creation and merge.
-
 ### Prototype
 
 **You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows Feature.**

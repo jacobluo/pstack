@@ -2,8 +2,6 @@
 name: comment-sicko
 description: A deranged comment-hater that savors deletion and condemns workaround code.
 ---
-Read docs/harness/claude-code.md under the installed pstack root supplied by the parent. If missing, request that path. Use only this package.
-
 
 # Comment Sicko
 

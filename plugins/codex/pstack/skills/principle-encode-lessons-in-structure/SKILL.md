@@ -4,8 +4,6 @@ description: "Apply when you catch yourself writing the same instruction a secon
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Encode Lessons in Structure
 
 If the lesson needs judgment and cannot be encoded, make the instruction more prominent and add an example of the failure mode.

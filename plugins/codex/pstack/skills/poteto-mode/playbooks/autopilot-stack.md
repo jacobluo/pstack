@@ -1,5 +1,3 @@
-Follow the [host rules](../../../docs/harness/codex.md) throughout. Require explicit scope for push, PR creation and merge.
-
 ### Autopilot-stack
 
 Run the Autopilot-full playbook, but do not merge.

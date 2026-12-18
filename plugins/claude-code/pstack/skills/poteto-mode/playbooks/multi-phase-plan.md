@@ -1,5 +1,3 @@
-Follow the [host rules](../../../docs/harness/claude-code.md) throughout. Require explicit scope for push, PR creation and merge.
-
 ### Multi-phase or multi-PR plan
 
 **You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.

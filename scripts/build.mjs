@@ -1,7 +1,20 @@
 import { adapt } from "./adapt.mjs";
-import { cpSync, rmSync, readdirSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { audit, checkOperations } from "./audit.mjs";
+import {
+  cpSync,
+  rmSync,
+  existsSync,
+  mkdtempSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  copyFileSync,
+  mkdirSync,
+  chmodSync,
+} from "node:fs";
 import { join, dirname } from "node:path";
-import { parse } from "yaml";
+
 import { read, write, json, files, digest } from "./files.mjs";
 
 import { guard, inventory, generateDocs } from "./catalog.mjs";
@@ -24,115 +37,150 @@ const manifest = {
   license: "MIT",
 };
 const market = { name: "pstack-plugins" };
-const out = process.argv[2] || ".";
+const destination = process.argv[2] || ".";
+const out = mkdtempSync(join(tmpdir(), "pstack-build-"));
 const index = inventory();
 guard(index);
-const { labels, help } = generateDocs(out, index, version, lock.version);
-function build(host) {
-  const codex = host === "codex";
-  const path = "./plugins/" + host + "/pstack";
-  const root = join(out, path);
-  const put = (file, value) => write(join(root, file), value);
-  const copy = (src, dest = src) =>
-    cpSync(join(source, src), join(root, dest), { recursive: true });
-  rmSync(root, { recursive: true, force: true });
-  for (const dir of ["skills", "agents", "docs/guide", "LICENSE", "README.md"])
-    copy(dir);
-  put("NOTICE", read("NOTICE"));
-  const adapter = "docs/harness/" + host + ".md";
-  if (codex) {
-    put(adapter, read("adapters/codex/adapter.md"));
-    cpSync("adapters/codex/helpers", join(root, "docs/harness/codex"), {
-      recursive: true,
-    });
-    put(".codex-plugin/plugin.json", {
-      ...manifest,
-      skills: "./skills/",
-      interface: { displayName: "PStack", shortDescription: description },
-    });
-    write(join(out, ".agents/plugins/marketplace.json"), {
-      ...market,
-      interface: { displayName: "PStack Plugins" },
-      plugins: [
-        {
-          name,
-          source: { source: "local", path },
-          policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
-          category: "Developer Tools",
-        },
-      ],
-    });
-  } else {
-    copy(adapter);
-    put(".claude-plugin/plugin.json", manifest);
-    write(join(out, ".claude-plugin/marketplace.json"), {
-      ...market,
-      owner: manifest.author,
-      description: "PStack Plugins · " + description,
-      plugins: [{ name, source: path, description }],
-    });
-  }
-  put("plugin.json", {
-    $schema: json(source + "/plugin.json").$schema,
-    ...manifest,
-  });
-  for (const skill of readdirSync(join(root, "skills"))) {
-    const file = "skills/" + skill + "/SKILL.md";
-    const text = read(join(root, file));
-    const header = text.match(/^---\n([\s\S]*?)\n---\n/);
-    if (!header || parse(header[1]).name !== skill)
-      throw new Error("Invalid skill: " + file);
-    put(
-      file,
-      header[0] +
-        "\nBefore acting, read [the " +
-        host +
-        " adapter](../../" +
-        adapter +
-        ") from this installed package. Its host mappings override Cursor instructions.\n" +
-        text.slice(header[0].length),
-    );
+try {
+  const { labels } = generateDocs(out, index, version, lock.version);
+  function build(host) {
+    const codex = host === "codex";
+    const path = "./plugins/" + host + "/pstack";
+    const root = join(out, path);
+    const put = (file, value) => write(join(root, file), value);
+    const copy = (src, dest = src) =>
+      cpSync(join(source, src), join(root, dest), { recursive: true });
 
-    if (codex)
+    for (const dir of [
+      "skills",
+      "agents",
+      "docs/guide",
+      "LICENSE",
+      "README.md",
+    ])
+      copy(dir);
+    put("NOTICE", read("NOTICE"));
+    if (codex) {
+      cpSync("adapters/codex/helpers", join(root, "docs/harness/codex"), {
+        recursive: true,
+      });
+      put(".codex-plugin/plugin.json", {
+        ...manifest,
+        skills: "./skills/",
+        interface: { displayName: "PStack", shortDescription: description },
+      });
+      write(join(out, ".agents/plugins/marketplace.json"), {
+        ...market,
+        interface: { displayName: "PStack Plugins" },
+        plugins: [
+          {
+            name,
+            source: { source: "local", path },
+            policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
+            category: "Developer Tools",
+          },
+        ],
+      });
+    } else {
       put(
-        "skills/" + skill + "/agents/openai.yaml",
-        "interface:\n  display_name: " +
-          JSON.stringify(skill) +
-          "\n  short_description: " +
-          JSON.stringify(labels.get(skill)) +
-          "\npolicy:\n  allow_implicit_invocation: " +
-          !parse(header[1])["disable-model-invocation"] +
-          "\n",
+        "docs/harness/claude-code/sessions.mjs",
+        read("adapters/claude-code/sessions.mjs"),
       );
-  }
-  adapt(root, host);
-  const helpPath = "skills/poteto-help/SKILL.md";
-  put(helpPath, read(join(root, helpPath)) + help);
-  for (const file of files(root).filter((p) => p.endsWith(".md"))) {
-    const text = read(join(root, file));
-    const linked = text.replace(
-      /\]\(([^)\s#?]+)([^)\s]*)\)/g,
-      (link, href, tail) => {
-        if (/^https?:\/\//i.test(href)) return link;
-        if (href.includes(":") || /^(?:[\\/]|.*%(?:2e|2f|5c))/i.test(href))
-          throw Error("Unsafe link " + file + " " + href);
-        const target = join(dirname(file), href);
-        if (target.startsWith("../") || target === "..")
-          throw Error("Unsafe link " + file + " " + href);
-        if (existsSync(join(root, target)) || !existsSync(join(source, target)))
-          return link;
-        return (
-          "](https://github.com/cursor/plugins/blob/" +
-          lock.commit +
-          "/pstack/" +
-          target +
-          tail +
-          ")"
+      put(".claude-plugin/plugin.json", manifest);
+      write(join(out, ".claude-plugin/marketplace.json"), {
+        ...market,
+        owner: manifest.author,
+        description: "PStack Plugins · " + description,
+        plugins: [{ name, source: path, description }],
+      });
+    }
+    put("plugin.json", {
+      $schema: json(source + "/plugin.json").$schema,
+      ...manifest,
+    });
+    if (codex)
+      for (const [skill, { meta }] of Object.entries(index.skills)) {
+        put(
+          "skills/" + skill + "/agents/openai.yaml",
+          "interface:\n  display_name: " +
+            JSON.stringify(skill) +
+            "\n  short_description: " +
+            JSON.stringify(labels.get(skill)) +
+            "\npolicy:\n  allow_implicit_invocation: " +
+            !meta["disable-model-invocation"] +
+            "\n",
         );
-      },
-    );
-    if (text !== linked) put(file, linked);
+      }
+    adapt(root, host, index.skills);
+    checkOperations(root);
+    for (const file of files(root).filter((p) => p.endsWith(".md"))) {
+      const text = read(join(root, file));
+      const linked = text.replace(
+        /\]\(([^)\s#?]+)([^)\s]*)\)/g,
+        (link, href, tail) => {
+          if (/^https?:\/\//i.test(href)) return link;
+          if (href.includes(":") || /^(?:[\\/]|.*%(?:2e|2f|5c))/i.test(href))
+            throw Error("Unsafe link " + file + " " + href);
+          const target = join(dirname(file), href);
+          if (target.startsWith("../") || target === "..")
+            throw Error("Unsafe link " + file + " " + href);
+          if (
+            existsSync(join(root, target)) ||
+            !existsSync(join(source, target))
+          )
+            return link;
+          return (
+            "](https://github.com/cursor/plugins/blob/" +
+            lock.commit +
+            "/pstack/" +
+            target +
+            tail +
+            ")"
+          );
+        },
+      );
+      if (text !== linked) put(file, linked);
+    }
+  }
+  build("codex");
+  build("claude-code");
+  audit(out, index);
+  for (const host of ["codex", "claude-code"]) {
+    const tree = join("plugins", host, "pstack");
+    removeObsolete(tree);
+  }
+  for (const file of files(out)) {
+    const path = join(destination, file),
+      built = join(out, file);
+    const before = lstatSync(path, { throwIfNoEntry: false });
+    const mode = lstatSync(built).mode;
+    if (before) {
+      if (!before.isFile()) throw Error("Expected regular output: " + file);
+      if (
+        !((before.mode ^ mode) & 0o111) &&
+        readFileSync(path).equals(readFileSync(built))
+      )
+        continue;
+    }
+    mkdirSync(dirname(path), { recursive: true });
+    copyFileSync(built, path);
+    chmodSync(path, mode & 0o777);
+  }
+} finally {
+  rmSync(out, { recursive: true, force: true });
+}
+
+// Only plugin trees are owned wholesale by this generator.
+function removeObsolete(dir) {
+  const path = join(destination, dir);
+  if (!existsSync(path)) return;
+  if (!lstatSync(path).isDirectory())
+    throw Error("Unexpected plugin directory: " + dir);
+  for (const entry of readdirSync(path, { withFileTypes: true })) {
+    const child = join(dir, entry.name);
+    if (!existsSync(join(out, child)))
+      rmSync(join(destination, child), { recursive: true });
+    else if (entry.isDirectory()) removeObsolete(child);
+    else if (!entry.isFile()) throw Error("Unsafe output: " + child);
   }
 }
-build("codex");
-build("claude-code");

@@ -4,8 +4,6 @@ description: Cut AI tells from any writing.
 disable-model-invocation: true
 ---
 
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Unslop
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.

@@ -4,8 +4,6 @@ description: "Apply when refactoring, evaluating diff size, or tempted to add ab
 disable-model-invocation: true
 ---
 
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Laziness Protocol
 
 - **Consolidate decisions.** Do not repeat the same choice in several places. Put it behind one source of truth and pass the result as a simple flag.

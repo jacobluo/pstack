@@ -4,8 +4,6 @@ description: "Apply when designing types, reviewing a function signature, or wri
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Type System Discipline
 
 Make the compiler reject impossible states, mismatched primitives, and unhandled variants.

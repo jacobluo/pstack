@@ -6,15 +6,13 @@ description: >-
   when exposing that UI on Tailscale.
 disable-model-invocation: true
 ---
-
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
 # How to make a bot UI
 
 Build a page the user clicks. A server on this computer POSTs JSON to a webhook routine. The bot wakes with that JSON. Keep the sender key on the server. Do not put the sender key in the browser, in chat, or in this skill.
 
 ## Host capability limits
 
-Cursor Automations are unavailable here. Do not request secrets, create a webhook, install software or expose a service. Offer a local UI design and mark the live integration unavailable. The event format below is reference material only.
+Cursor Automations provisioning is unavailable here. Stop before requesting secrets, creating a webhook or exposing a service. The event format below is reference material only.
 
 ## Handle the webhook wake
 

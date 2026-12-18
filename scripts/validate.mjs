@@ -41,6 +41,7 @@ try {
     "docs/skills.md",
     "docs/playbooks.md",
     "docs/translation-queue.md",
+    "docs/skill-portability.md",
     "README.md",
     "README.en.md",
   ]) {

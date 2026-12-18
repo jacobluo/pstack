@@ -4,8 +4,6 @@ description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Merma
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Statechart
 
 Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the operator's words.

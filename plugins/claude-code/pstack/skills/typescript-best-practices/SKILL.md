@@ -5,8 +5,6 @@ paths: ["**/*.ts", "**/*.tsx"]
 disable-model-invocation: true
 ---
 
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
-
 # TypeScript best practices
 
 Apply the **type-system-discipline** principle skill first.

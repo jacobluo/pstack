@@ -5,8 +5,6 @@ paths: ["**/*.ts", "**/*.tsx"]
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # TypeScript best practices
 
 Apply the **type-system-discipline** principle skill first.

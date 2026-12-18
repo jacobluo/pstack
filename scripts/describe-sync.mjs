@@ -18,7 +18,9 @@ for (let i = 0; i < paths.length - 1;) {
   const target = status === "R" ? paths[i++] : path;
   if (
     [path, target].some((p) =>
-      /SKILL\.md$|\/playbooks\/|\/agents\/|\/harness\/|\/scripts\//.test(p),
+      /SKILL\.md$|\/references\/|\/playbooks\/|\/agents\/|\/harness\/|\/scripts\//.test(
+        p,
+      ),
     )
   )
     changes.add(

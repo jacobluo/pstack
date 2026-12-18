@@ -32,7 +32,7 @@ test("one marketplace exposes both standalone packages at the candidate version"
       "LICENSE",
       "NOTICE",
       "skills/poteto-mode/SKILL.md",
-      "docs/harness/" + host + ".md",
+      "docs/harness/" + host + "/sessions.mjs",
       "agents/poteto-agent.md",
     ])
       assert.ok(existsSync(join(root, file)), file);
@@ -47,7 +47,7 @@ test("only setup matches implicitly, installed skills load native policy and rol
     for (const name of skills) {
       const dir = root + "/skills/" + name;
       const text = readFileSync(dir + "/SKILL.md", "utf8");
-      assert.ok(text.includes("../../docs/harness/" + host + ".md"), name);
+      assert.equal(parse(text.split("---")[1]).name, name);
       const enabled =
         host === "codex"
           ? parse(readFileSync(dir + "/agents/openai.yaml", "utf8")).policy
@@ -120,7 +120,10 @@ test("cached README and worker route to the installed market instead of upstream
     assert.ok(md.includes("pstack@pstack-plugins"));
     assert.ok(!md.includes("install pstack@cursor-plugins"));
     const worker = readFileSync(root + "/skills/poteto-mode/worker.md", "utf8");
-    assert.ok(worker.includes("docs/harness/" + host + ".md"));
+    assert.equal(
+      worker,
+      readFileSync("upstream/pstack/skills/poteto-mode/worker.md", "utf8"),
+    );
     assert.doesNotMatch(
       readFileSync(
         root + "/skills/poteto-mode/scripts/worktree-audit.sh",

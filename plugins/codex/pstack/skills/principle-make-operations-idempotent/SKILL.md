@@ -4,8 +4,6 @@ description: "Apply when designing commands, lifecycle steps, or processing loop
 disable-model-invocation: true
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Make Operations Idempotent
 
 Design every state-changing operation to converge to the correct state however many times it runs and wherever the previous run stopped.

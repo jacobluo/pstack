@@ -4,8 +4,6 @@ description: "Apply when sequencing an addition, refactor, or rewrite. Remove de
 disable-model-invocation: true
 ---
 
-Before acting, read [the claude-code adapter](../../docs/harness/claude-code.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Subtract Before You Add
 
 When evolving a system, remove complexity first, then build. Default to subtraction.

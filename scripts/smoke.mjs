@@ -52,7 +52,7 @@ try {
     for (const item of [".agents", ".claude-plugin", "plugins"])
       cpSync(resolve(item), join(root, item), { recursive: true });
   const version = json("package.json").version;
-  for (const host of !remote && process.argv[2]
+  for (const host of !remote && process.argv[2] && process.argv[2] !== "runtime"
     ? [process.argv[2]]
     : ["codex", "claude"]) {
     const codex = host === "codex";
@@ -112,15 +112,20 @@ try {
       );
     assert.match(
       read(join(cache, "skills/poteto-help/SKILL.md")),
-      /Installed catalog/,
+      /name: poteto-help/,
     );
     assert.equal(digest(cache, !codex), digest(source + ".offline"));
     assert.match(
       read(join(cache, "skills/poteto-mode/SKILL.md")),
-      /host mappings/,
+      /name: poteto-mode/,
     );
-    assert.ok(existsSync(join(cache, "docs/harness", tree + ".md")));
+    assert.ok(existsSync(join(cache, "docs/harness", tree, "sessions.mjs")));
     renameSync(source + ".offline", source);
+    if (process.argv[2] === "runtime") {
+      const { probe } = await import("./probe.mjs");
+      for (const name of ["tdd", "poteto-mode"])
+        await probe(host, env, cache, name);
+    }
     if (!codex) {
       cli(host, "disable", id);
       assert.equal(installed(host).enabled, false);

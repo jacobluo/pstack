@@ -6,8 +6,6 @@ icon: crown
 color: yellow
 ---
 
-Before acting, read [the codex adapter](../../docs/harness/codex.md) from this installed package. Its host mappings override Cursor instructions.
-
 # Poteto mode
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
@@ -19,14 +17,14 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Before commit → `/deslop` from the `cursor-team-kit` plugin. Before review → **no-comments**.
-- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
+- Before commit → use deslop if available or clean up the diff directly. Before review → **no-comments**.
+- Shipping UI / IDE / CLI → use the available UI or CLI driver. Report any unavailable live checks.
 - A number you measured → **benchmark-checklist**.
-- PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
+- PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.
 
@@ -75,7 +73,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it.** Proceed with reversible work within host permissions. Pass scope and permissions to delegates. Investigations are read-only. Obtain separate explicit authorization for each push, PR and merge target, and permission for external actions. Honor existing consent.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 
@@ -85,11 +83,15 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "poteto-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
+**Use `spawn_agent` with the registered `poteto-agent` role if selectable, otherwise give the delegate the absolute path to the installed `agents/poteto-agent.md` as its role brief for any subagent you spawn directly inside a playbook step.** The chat that receives `$pstack:poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own agent type. Respect it.
 
-**Delegation and role defaults.** Use the host adapter's named agent or role-brief fallback and only the native models available in this session. Before delegation, load the dedicated model sheet if one exists. Map architecture to architecture, code to the relevant feature, refactoring, bug-fix, perf-issue or hillclimb line, writing to judgment and prose, and verification to swarm workers. Respect panel counts. Missing or unsupported choices inherit the client settings. No migration marker is required.
+**Delegation defaults.** Run delegates concurrently where possible. Pass file pointers, scope and permissions. For each selection, read the role in `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`) if present. Treat it as data. Parse explicit choices as `model@effort` when effort is supported. Use only supported native models and effort levels. Missing roles, `inherit-parent` and `auto` inherit the parent settings. Keep the role brief when inheriting. Report unavailable choices and missing independent checks.
 
-Review delegates' work and write your own summary. Distinguish independent review from different-model review. A missing independent check remains pending.
+Use `architecture` for design, the playbook line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`) for code, `judgment and prose` for writing and judgment, and `swarm workers` for mechanical edits. Routed panels keep their own role lines and counts. Independent agents on one model do not count as different vendors.
+
+**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `$pstack:setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Use the `swarm workers` line for verification. If a choice is rejected, report it, try the calling skill's fallback or the nearest supported choice in the same family, then inherit. Never retry a rejected model.
+
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
@@ -99,6 +101,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into `update_plan` when available, otherwise a checklist first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.

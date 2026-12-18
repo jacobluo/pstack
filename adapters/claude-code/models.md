@@ -1,3 +1,0 @@
-## Models and setup-pstack
-
-Read the role sheet in `~/.claude/rules/pstack-models.md` (respect CLAUDE_CONFIG_DIR in an isolated profile) at selection time. This replaces the Cursor model rule. Keep role keys as shown in setup-pstack. Only a confirmed explicit entry such as `opus high` may override the host defaults. For auto, inherit-parent, missing or unsupported entries omit model and effort. Use only the active Agent tool's supported fields. Preserve panel sizes. Never pass Cursor slugs or request external providers. Claude Code may load rules automatically in new sessions. Always treat these rows as model preferences only.

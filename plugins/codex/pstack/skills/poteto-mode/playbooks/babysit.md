@@ -1,5 +1,3 @@
-Follow the [host rules](../../../docs/harness/codex.md) throughout. Require explicit scope for push, PR creation and merge.
-
 ### Babysit
 
 **You own the merge frontier. Declare a mode, clear one PR at a time, stop where the human's call begins.**
