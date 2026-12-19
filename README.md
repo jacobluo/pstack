@@ -5,7 +5,7 @@
 [![Latest release](docs/release.svg)](https://github.com/jacobluo/pstack/releases/latest)
 [![MIT](docs/license.svg)](LICENSE)
 
-**当前版本 0.15.51** · [English](README.en.md) · [技能示例](docs/skills.md) · [工作流索引](docs/playbooks.md) · [变更记录](CHANGELOG.md)
+**当前版本 0.15.51** · [English](README.en.md) · [快速开始](docs/getting-started.md) · [完整使用指南](docs/guide/README.md) · [场景实战](docs/scenarios/README.md) · [技能索引](docs/skills.md) · [工作流索引](docs/playbooks.md) · [变更记录](CHANGELOG.md)
 
 PStack 将 Lauren Tan 为 Cursor 编写的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 移植到 Codex 和 Claude Code。在任一客户端安装插件，即可按需使用 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色。
 

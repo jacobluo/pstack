@@ -40,6 +40,6 @@
 
 ## 同步与验证
 
-中文仅用于索引与展示。校对过的条目使用原文及显式引用的摘要。上游变化只触发相关条目复核，已有译文保持原值。详见[增量同步](upstream-sync.md)。
+技能和工作流的中文索引按原文及显式引用的摘要复核。[中文指南](guide/README.md)按上游 Markdown 文件逐章复核。[场景实战](scenarios/README.md)由本项目独立维护。构建会列出待复核项，不覆盖中文正文。详见[增量同步](upstream-sync.md)。
 
 运行 `node scripts/verify.mjs` 检查来源、双端产物和安装。运行 `node scripts/smoke.mjs runtime` 可在隔离配置中复测真实客户端传给本地模拟模型的内容。该测试检查技能展开、参数传递、Codex 角色发现和 Claude Code 角色指令加载，无法评价模型是否遵循工作流。

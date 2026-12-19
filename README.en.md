@@ -5,7 +5,7 @@
 [![Latest release](docs/release.svg)](https://github.com/jacobluo/pstack/releases/latest)
 [![MIT](docs/license.svg)](LICENSE)
 
-**Current version 0.15.51** · [中文](README.md) · [Skill examples](docs/skills.md) · [Playbooks](docs/playbooks.md) · [Changelog](CHANGELOG.md)
+**Current version 0.15.51** · [中文](README.md) · [Original Cursor guide](upstream/pstack/docs/guide/README.md) · [Adapted guide (中文)](docs/guide/README.md) · [Scenarios (中文)](docs/scenarios/README.md) · [Skill examples](docs/skills.md) · [Playbooks](docs/playbooks.md) · [Changelog](CHANGELOG.md)
 
 PStack brings [Lauren Tan’s pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack) to Codex and Claude Code. Each client offers a plugin with 60 skills, including 24 principles, 22 playbooks and 2 agent roles.
 

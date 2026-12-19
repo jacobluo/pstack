@@ -32,6 +32,19 @@
 node --input-type=module -e 'import { inventory } from "./scripts/catalog.mjs"; console.log(inventory().skills["poteto-help"].source)'
 ```
 
+## 复核中文指南
+
+构建按文件比较 `upstream/pstack/docs/guide/` 中的 Markdown 原文和 `adapters/zh.json` 的 `guide` 记录。新增、变动和移除的页面会出现在[待翻译清单](translation-queue.md)。改名按移除旧页和新增页面处理。图片直接引用快照，图片内容不计入章节指纹。
+
+1. 在普通开发分支中对照原文，更新 `docs/guide/` 下的同名页面。保留两端的命令前缀和权限限制。调整章节时，同步检查目录、上下章、插图和[场景实战](scenarios/README.md)中的链接。
+2. 只对已复核的页面更新 `adapters/zh.json` 中 `guide` 下的对应值。以下命令读取第 3 章的当前指纹。若上游已移除原文，先处理旧页面和链接，再删除对应记录。
+
+   ```bash
+   node --input-type=module -e 'import { guideSources } from "./scripts/catalog.mjs"; console.log(guideSources()["03-understand.md"])'
+   ```
+
+3. 运行 `npm run build` 和 `npm run validate`。确认清单中只移除了已复核的条目。通过普通 PR 提交中文正文、复核记录和生成结果。同步机器人不修改中文指南或场景实战。
+
 ## 同版更新
 
 上游未升版时仍可通过同步 PR 更新 main。已发布标签只指向原提交，后续同版修复随下一个上游新版本发布。核对内容时同时查看提交和 `upstream.lock.json` 的 tree。

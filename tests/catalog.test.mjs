@@ -50,6 +50,30 @@ function market(t) {
   };
   return { path, skill, run };
 }
+test("guide review tracks individual pages without overwriting translations", (t) => {
+  const { path, run } = market(t);
+  const page = "03-understand.md";
+  const original = path("upstream/pstack/docs/guide/" + page);
+  const translation = path("docs/guide/" + page);
+  const dict = path("adapters/zh.json");
+  const reviewed = json(dict);
+  write(translation, "# 人工校对的中文指南\n");
+  write(original, read(original) + "\nNew example.\n");
+  write(path("upstream/pstack/docs/guide/11-extra.md"), "# Extra\n");
+  reviewed.guide["old.md"] = "removed";
+  write(dict, reviewed);
+  run("build");
+  assert.deepEqual(
+    read(path("docs/translation-queue.md")).match(/^- 指南 .+$/gm),
+    [
+      "- 指南 03-understand.md · 原文变动，复核译文",
+      "- 指南 11-extra.md · 待翻译",
+      "- 指南 old.md · 原文移除，复核链接",
+    ],
+  );
+  assert.equal(read(translation), "# 人工校对的中文指南\n");
+  assert.deepEqual(json(dict).guide, reviewed.guide);
+});
 test("new skills and playbooks ship to both hosts with traceable fallback and can be translated", (t) => {
   const { path, skill, run } = market(t);
   const count = readdirSync(path("upstream/pstack/skills")).length;

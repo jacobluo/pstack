@@ -81,10 +81,31 @@ export function inventory(root = "upstream/pstack") {
   }
   return result;
 }
+export function guideSources() {
+  const dir = "upstream/pstack/docs/guide";
+  return Object.fromEntries(
+    files(dir)
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => [file, hash(read(join(dir, file)))]),
+  );
+}
 export function translations(index, dict = json("adapters/zh.json")) {
   const pending = [],
     labels = new Map(),
     rows = {};
+  const sources = guideSources();
+  const reviewed = dict.guide ?? {};
+  for (const file of new Set([
+    ...Object.keys(sources),
+    ...Object.keys(reviewed),
+  ])) {
+    const page = "指南 " + clean(file) + " · ";
+    if (!Object.hasOwn(sources, file))
+      pending.push(page + "原文移除，复核链接");
+    else if (!Object.hasOwn(reviewed, file)) pending.push(page + "待翻译");
+    else if (reviewed[file] !== sources[file])
+      pending.push(page + "原文变动，复核译文");
+  }
   for (const kind of ["skills", "playbooks"]) {
     const items = index[kind],
       lookup = dict[kind];
