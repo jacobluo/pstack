@@ -1,6 +1,70 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { github, incident } from "../scripts/github.mjs";
+import { github, incident, ticket } from "../scripts/github.mjs";
+const failure = {
+  key: "sync-blocked",
+  title: "同步受阻",
+  detail: "检查失败",
+  labels: ["sync"],
+  run: "https://github.com/test/repo/actions/runs/123",
+};
+test("repeated failures update one managed issue despite a lost POST response and preserve notes", async () => {
+  const { api, issues } = fixture();
+  await ticket(api, failure);
+  issues[0].body += "\n\n人工备注：等待复核";
+  await ticket(api, { ...failure, detail: "仍然阻塞" });
+  assert.equal(issues.length, 1);
+  assert.deepEqual(issues[0].labels.sort(), ["auto-managed", "sync"]);
+  assert.equal(issues[0].title, failure.title);
+  assert.ok(issues[0].body.includes(failure.run));
+  assert.match(issues[0].body, /仍然阻塞/);
+  assert.match(issues[0].body, /人工备注：等待复核/);
+});
+test("only an explicit successful recheck closes a matching ticket and records its run", async () => {
+  const { api, issues } = fixture();
+  await ticket(api, { ...failure, resolved: "false" });
+  assert.equal(issues[0].state, "open");
+  const recovery = { ...failure, resolved: true, run: failure.run + "4" };
+  await ticket(api, recovery);
+  assert.equal(issues[0].state, "closed");
+  assert.ok(issues[0].body.includes(recovery.run));
+  await ticket(api, recovery);
+  assert.equal(issues.length, 1);
+});
+test("a persistent blocker reopens the manually closed bot issue, not a copy or PR", async () => {
+  const { api, issues } = fixture();
+  await ticket(api, failure);
+  const original = issues[0];
+  issues.unshift(
+    { ...original, number: 2, user: { login: "maintainer" } },
+    { ...original, number: 3, pull_request: {} },
+  );
+  original.state = "closed";
+  original.body = "人工备注\n" + original.body;
+  await ticket(api, { ...failure, detail: "再次失败" });
+  assert.equal(issues.length, 3);
+  assert.equal(original.state, "open");
+  assert.match(original.body, /人工备注/);
+  assert.match(original.body, /再次失败/);
+  assert.doesNotMatch(issues[0].body + issues[1].body, /再次失败/);
+});
+test("external detail cannot forge another ticket marker, embed images or expose credentials", async () => {
+  const { api, issues } = fixture();
+  await ticket(api, {
+    ...failure,
+    title: "故障 @team token=private-test",
+    detail:
+      "<!-- pstack-ticket:release --> `![x](https://evil.test)` ghp_private @team",
+    run: failure.run + "?token=private-test",
+  });
+  await ticket(api, { ...failure, key: "release" });
+  assert.equal(issues.length, 2);
+  assert.doesNotMatch(
+    issues[0].title + issues[0].body,
+    /private|@team|!\[x\]\(/,
+  );
+  await assert.rejects(ticket(api, { ...failure, key: "a -->" }));
+});
 const fixture = () => {
   const issues = [],
     delays = [];
@@ -15,9 +79,19 @@ const fixture = () => {
       });
       throw new TypeError("connection reset");
     }
-    if (options.method === "PATCH")
-      return Response.json(Object.assign(issues[0], data));
-    return Response.json(issues.filter((i) => i.state === "open"));
+    if (options.method === "PATCH") {
+      const number = Number(url.split("/").at(-1));
+      return Response.json(
+        Object.assign(
+          issues.find((i) => i.number === number),
+          data,
+        ),
+      );
+    }
+    const state = new URL(url).searchParams.get("state") || "open";
+    return Response.json(
+      issues.filter((i) => state === "all" || i.state === state),
+    );
   };
   return {
     issues,

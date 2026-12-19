@@ -79,6 +79,31 @@ export function stage() {
   git("add", "-f", "-A", "--", ...outputs, ...roots);
   return validateIndex();
 }
+export function sourceChanges() {
+  const prefix = "upstream/pstack/";
+  const fields = exec("git", [
+    "diff",
+    "--cached",
+    "--no-renames",
+    "--name-status",
+    "-z",
+    "--",
+    prefix,
+  ]).split("\0");
+  const changes = [];
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    const status = fields[i],
+      file = fields[i + 1];
+    const path = file.slice(prefix.length);
+    const text = (rev) => (/\.(md|json)$/.test(path) ? blob(rev, file) : "");
+    changes.push({
+      path,
+      before: status === "A" ? null : text("HEAD"),
+      after: status === "D" ? null : text(""),
+    });
+  }
+  return changes;
+}
 export function applyEvidence(dir, expected) {
   if (!/^[a-f0-9]{64}$/.test(expected) || sha(dir + "/plan.json") !== expected)
     throw Error("Evidence digest mismatch");

@@ -39,6 +39,8 @@ jobs:
       detail: ${{ steps.plan.outputs.detail }}
       snapshot: ${{ steps.plan.outputs.snapshot }}
       version: ${{ steps.plan.outputs.version }}
+      translations: ${{ steps.plan.outputs.translations }}
+      pr: ${{ steps.plan.outputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +75,9 @@ jobs:
       pull-requests: write
     outputs:
       detail: ${{ steps.publish.outputs.detail }}
+      review: ${{ steps.publish.outputs.review }}
+      merged: ${{ steps.publish.outputs.merged }}
+      pr: ${{ steps.publish.outputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,11 +95,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DIGEST: ${{ needs.check.outputs.digest }}
+          AUTO_SYNC: ${{ vars.PSTACK_AUTOMATION != 'off' && (github.event_name == 'schedule' || inputs.mode == 'sync') }}
         run: |
           gh auth setup-git
           node scripts/propose.mjs
+  recheck:
+    needs: write
+    if: needs.write.outputs.merged != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Verify merged main explicitly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGED: ${{ needs.write.outputs.merged }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$MERGED"
+          gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref main
   incidents:
-    needs: [check, write]
+    needs: [check, write, recheck]
     if: always() && !cancelled() && github.ref == 'refs/heads/main' && inputs.mode != 'check' && inputs.mode != 'dry-run'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -114,6 +136,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CHECK: ${{ needs.check.result }}
           WRITE: ${{ needs.write.result }}
+          RECHECK: ${{ needs.recheck.result }}
+          PR: ${{ needs.write.outputs.pr || needs.check.outputs.pr }}
+          TRANSLATIONS: ${{ needs.check.outputs.translations }}
+          MERGED: ${{ needs.write.outputs.merged }}
+          REVIEW: ${{ needs.write.outputs.review }}
           STAGE: ${{ needs.check.outputs.stage }}
           SNAPSHOT: ${{ needs.check.outputs.snapshot }}
           VERSION: ${{ needs.check.outputs.version }}

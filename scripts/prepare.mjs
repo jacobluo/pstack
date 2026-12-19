@@ -204,6 +204,8 @@ async function prepare() {
       );
   }
   Object.assign(data, plan);
+  output("translations", options.pendingTranslations.length);
+  output("pr", data.pr || "");
   summary(data.action + " · " + data.reason + "\n\n" + plan.report);
   if (mode === "dry-run" || (mode !== "check" && data.action === "propose")) {
     guard(index);

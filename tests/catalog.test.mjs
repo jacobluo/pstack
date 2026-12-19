@@ -50,6 +50,7 @@ function market(t) {
   };
   return { path, skill, run };
 }
+import { guideSources } from "../scripts/catalog.mjs";
 test("guide review tracks individual pages without overwriting translations", (t) => {
   const { path, run } = market(t);
   const page = "03-understand.md";
@@ -57,6 +58,7 @@ test("guide review tracks individual pages without overwriting translations", (t
   const translation = path("docs/guide/" + page);
   const dict = path("adapters/zh.json");
   const reviewed = json(dict);
+  reviewed.guide = guideSources();
   write(translation, "# 人工校对的中文指南\n");
   write(original, read(original) + "\nNew example.\n");
   write(path("upstream/pstack/docs/guide/11-extra.md"), "# Extra\n");

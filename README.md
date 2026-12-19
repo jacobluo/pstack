@@ -139,7 +139,7 @@ npx skills@1.10.1 add "$HOME/pstack-standalone" -s tdd why sharpen
 <details>
 <summary>维护者：检查上游同步与发布状态</summary>
 
-同步检查通过也可能表示没有变化或提案已暂停。查看[运行摘要](https://github.com/jacobluo/pstack/actions/workflows/sync.yml)，合并前人工审阅差异。正式版本需单独[手动发布](docs/upstream-sync.md)。
+每天检测上游变化。只有符合[自动合并规则](docs/upstream-sync.md)的候选才会在验证后合并。`main` 复验通过后自动发布新版本。同版本不移动已有标签。需要人工处理时，查看[维护工单](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aauto-managed)和[运行摘要](https://github.com/jacobluo/pstack/actions/workflows/sync.yml)。
 
 [同步 PR](https://github.com/jacobluo/pstack/pulls?q=is%3Apr+is%3Aopen+label%3Aupstream-sync) · [同步故障](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-failure) · [回滚风险](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-risk)
 

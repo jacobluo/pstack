@@ -2,6 +2,67 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { github, bot } from "../scripts/github.mjs";
 import { observe, publishReport } from "../scripts/pulls.mjs";
+import * as pullsApi from "../scripts/pulls.mjs";
+import { checks, branch } from "../scripts/control.mjs";
+
+test("merge only the verified bot PR at its expected head and base", async () => {
+  const base = "a".repeat(40),
+    head = "b".repeat(40),
+    tree = "c".repeat(40),
+    merged = "d".repeat(40);
+  const repo = "test/repo";
+  const plan = {
+    base,
+    tree,
+    checks: Object.fromEntries(checks.map((k) => [k, "success"])),
+  };
+  const pr = {
+    state: "open",
+    draft: false,
+    user: { login: bot },
+    head: { ref: branch, sha: head, repo: { full_name: repo } },
+    base: { sha: base, ref: "main" },
+    labels: [{ name: "upstream-sync" }],
+  };
+  let current = pr;
+  const requests = [];
+  const api = {
+    repo,
+    get: async (path) => {
+      if (path === "pulls/3") return current;
+      if (path === "git/ref/heads/main") return { object: { sha: base } };
+      if (path === "git/commits/" + head || path === "git/commits/" + merged)
+        return { tree: { sha: tree } };
+      throw Error(path);
+    },
+    put: async (path, body) => {
+      requests.push([path, body]);
+      return { merged: true, sha: merged };
+    },
+  };
+  for (const change of [
+    { draft: true },
+    { user: { login: "maintainer" } },
+    { base: { ref: "main", sha: head } },
+    { head: { ...pr.head, sha: base } },
+    { labels: [...pr.labels, { name: "sync-paused" }] },
+  ]) {
+    current = { ...pr, ...change };
+    await assert.rejects(pullsApi.mergeVerified(api, plan, 3, head));
+  }
+  current = pr;
+  await assert.rejects(
+    pullsApi.mergeVerified(api, { ...plan, tree: base }, 3, head),
+  );
+  await assert.rejects(
+    pullsApi.mergeVerified(api, { ...plan, checks: {} }, 3, head),
+  );
+  assert.deepEqual(requests, []);
+  assert.equal(await pullsApi.mergeVerified(api, plan, 3, head), merged);
+  assert.deepEqual(requests, [
+    ["pulls/3/merge", { sha: head, merge_method: "merge" }],
+  ]);
+});
 test("one bot report preserves human text, labels and observed pause until explicit resume", async () => {
   let pulls = [],
     comments = [];

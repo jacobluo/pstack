@@ -103,10 +103,64 @@ export function github(
     get,
     list,
     patch: (p, b) => request("PATCH", p, b),
+    put: (p, b) => request("PUT", p, b),
     post: (p, b, recover) => request("POST", p, b, recover),
     remove: (p) => request("DELETE", p),
     repo,
   };
+}
+export async function ticket(
+  api,
+  { key, title = "", detail = "", labels = [], run, resolved = undefined },
+) {
+  if (typeof key !== "string" || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(key))
+    throw Error("Invalid ticket key");
+  const plain = (value) => redact(value).replace(/[\[\]]/g, " ");
+  title = redact(title || key).slice(0, 200);
+  detail = "`" + plain(detail || "请检查运行日志") + "`";
+  if (
+    !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+$/.test(run)
+  )
+    run = "运行链接不可用";
+  const marker = `<!-- pstack-ticket:${key} -->`;
+  const end = "<!-- /pstack-ticket -->";
+  const lookup = async () => {
+    const state = resolved === true ? "open" : "all";
+    const issues = await api.list(
+      `issues?state=${state}&creator=${encodeURIComponent(bot)}`,
+    );
+    const matches = issues.filter(
+      (i) =>
+        !i.pull_request && i.user?.login === bot && i.body?.includes(marker),
+    );
+    return matches.find((i) => i.state === "open") ?? matches[0];
+  };
+  const old = await lookup();
+  if (resolved === true) {
+    if (!old) return;
+    return api.patch("issues/" + old.number, {
+      state: "closed",
+      body: old.body.replace(end, () => `复验通过 · ${run}\n\n${end}`),
+    });
+  }
+  const body = [marker, detail, run, end].join("\n\n");
+  if (old) {
+    const start = old.body.indexOf(marker);
+    const stop = old.body.indexOf(end, start);
+    return api.patch("issues/" + old.number, {
+      title,
+      state: "open",
+      body:
+        old.body.slice(0, start) +
+        body +
+        old.body.slice(stop < 0 ? start + marker.length : stop + end.length),
+    });
+  }
+  return api.post(
+    "issues",
+    { title, body, labels: [...new Set(["auto-managed", ...labels])] },
+    lookup,
+  );
 }
 export async function incident(api, data) {
   if (

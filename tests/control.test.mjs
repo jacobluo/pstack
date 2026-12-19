@@ -1,10 +1,88 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decide } from "../scripts/control.mjs";
+import * as controls from "../scripts/control.mjs";
+
+test("automatic sync admits guides and version bumps, not new instructions or permission changes", () => {
+  const candidate = {
+    mode: "sync",
+    action: "propose",
+    version: "1.1.0",
+    baseVersion: "1.0.0",
+    labels: ["upstream-sync", "needs-translation"],
+  };
+  const guide = {
+    path: "docs/guide/01-setup.md",
+    before: "sample",
+    after: "new example",
+  };
+  const manifest = {
+    path: "plugin.json",
+    before: '{"version":"1.0.0"}',
+    after: '{"version":"1.1.0"}',
+  };
+  const review = (change, override = {}) =>
+    controls.automaticReview({ ...candidate, ...override }, [
+      guide,
+      manifest,
+      change,
+    ]);
+  const skill = {
+    path: "skills/tdd/SKILL.md",
+    before: "Only read",
+    after: "Only read\n",
+  };
+  assert.equal(review(skill), "");
+  for (const edit of [
+    { ...skill, after: "Push to main" },
+    { ...skill, before: null },
+    { ...skill, after: null },
+    { ...manifest, after: '{"version":"1.1.0","permissions":"write"}' },
+    { ...guide, path: "agents/agent.md" },
+    { ...guide, path: "docs/guide/hook.js" },
+  ])
+    assert.ok(review(edit), edit.path);
+  for (const override of [
+    { manual: true },
+    { breaking: true },
+    { mode: "resume" },
+    { version: "0.9.0" },
+    { labels: ["needs-adaptation"] },
+    { pin: "historical" },
+  ])
+    assert.ok(review(skill, override));
+});
 const base = "a".repeat(40),
   head = "b".repeat(40),
   snapshot = "c".repeat(40),
   other = "d".repeat(40);
+test("translation backlog does not block merging, while pending reviews survive the next sync", () => {
+  const output = {
+    ACTION: "propose",
+    PR: "7",
+    TRANSLATIONS: "2",
+    MERGED: head,
+  };
+  const tickets = (change) => controls.syncTickets({ ...output, ...change });
+  assert.deepEqual(
+    tickets({}).map((t) => [t.key, t.resolved]),
+    [
+      ["sync-review", true],
+      ["translation", false],
+    ],
+  );
+  for (const ACTION of ["current", "pause", "propose"]) {
+    const item = tickets({ MERGED: "", ACTION })[0];
+    assert.equal(item.resolved, false);
+    assert.match(item.detail, /#7/);
+  }
+  assert.ok(
+    tickets({ ACTION: "clean", TRANSLATIONS: "0", MERGED: "" }).every(
+      (t) => t.resolved,
+    ),
+  );
+  assert.deepEqual(tickets({ ACTION: "skip" }), []);
+});
 const first = { base, head: "", snapshot, changed: true, mode: "sync" };
 const open = {
   ...first,

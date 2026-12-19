@@ -102,7 +102,7 @@ Cursor Automations are excluded. Optional integrations may require Node.js, GitH
 
 The default installation tracks `main`. Refresh the marketplace, update the plugin and open a fresh session. For a local marketplace, update your checkout first. If upstream content changes without a version bump, your client may keep stale files. Follow the [same-version update instructions](docs/upstream-sync.md#同版更新) to refresh or reinstall. Existing release tags stay fixed.
 
-A successful sync can also mean no changes or a paused proposal. Check the [run summary](https://github.com/jacobluo/pstack/actions/workflows/sync.yml) and review the diff before merging. Releases require a separate [manual step](docs/upstream-sync.md).
+Daily sync merges only verified changes on the [allowlist](docs/upstream-sync.md). A fresh check of `main` gates each new release. Existing tags stay fixed. Check [maintenance issues](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aauto-managed) and the [run summary](https://github.com/jacobluo/pstack/actions/workflows/sync.yml) for exceptions.
 
 [Sync PRs](https://github.com/jacobluo/pstack/pulls?q=is%3Apr+is%3Aopen+label%3Aupstream-sync) · [Sync failures](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-failure) · [Rollback risks](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-risk) · [Contributing](CONTRIBUTING.md)
 

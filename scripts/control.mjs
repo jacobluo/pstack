@@ -1,4 +1,92 @@
+import { isDeepStrictEqual } from "node:util";
 export const branch = "sync/cursor-pstack";
+
+export function automaticReview(d, changes) {
+  if (
+    d.mode !== "sync" ||
+    d.action !== "propose" ||
+    d.manual ||
+    d.pin ||
+    d.breaking ||
+    d.paused ||
+    d.pending ||
+    d.rollback ||
+    d.risk?.length ||
+    d.receipt?.manual ||
+    d.receipt?.confirmed ||
+    d.receipt?.pin
+  )
+    return "存在人工接管、兼容性或回退事项";
+  if (
+    !d.labels.includes("upstream-sync") ||
+    d.labels.some(
+      (label) => !["upstream-sync", "needs-translation"].includes(label),
+    )
+  )
+    return "需要复核适配或权限变化";
+  const previous = d.baseVersion.split(".").map(Number);
+  const next = d.version.split(".").map(Number);
+  if (next.map((n, i) => n - previous[i]).find(Boolean) < 0)
+    return "上游版本回退";
+  if (!changes.length) return "没有可核实的原文差异";
+  for (const { path, before, after } of changes) {
+    if (
+      after !== null &&
+      /^(?:README\.md|docs\/guide\/[\w-]+\.md|docs\/guide\/images\/[\w-]+\.(?:jpe?g|png))$/.test(
+        path,
+      )
+    )
+      continue;
+    if (before !== null && after !== null) {
+      if (["plugin.json", ".cursor-plugin/plugin.json"].includes(path)) {
+        const old = JSON.parse(before);
+        if (
+          old.version === d.baseVersion &&
+          isDeepStrictEqual({ ...old, version: d.version }, JSON.parse(after))
+        )
+          continue;
+      }
+      if (
+        /^skills\/[\w-]+\/(?:SKILL|playbooks\/[\w-]+)\.md$/.test(path) &&
+        before.replace(/\r\n/g, "\n").replace(/\n+$/, "") ===
+          after.replace(/\r\n/g, "\n").replace(/\n+$/, "")
+      )
+        continue;
+    }
+    return "需人工核对上游文件：" + path;
+  }
+  return "";
+}
+export function syncTickets(env) {
+  if (
+    !["propose", "current", "pause", "clean", "withdraw"].includes(env.ACTION)
+  )
+    return [];
+  const reference = env.PR ? `PR #${env.PR}` : "同步分支";
+  const detail = `${reference} · ${env.VERSION} · ${env.SNAPSHOT}`;
+  const items = [
+    {
+      key: "sync-review",
+      title: "[PStack] 同步候选需要人工审核",
+      labels: ["needs-human"],
+      detail: `${detail} · ${env.REVIEW || env.ERROR_DETAIL || "核对候选差异"}。检查机器人报告和对应提交，暂停后按 docs/upstream-sync.md 恢复。`,
+      resolved:
+        Boolean(env.MERGED) || ["clean", "withdraw"].includes(env.ACTION),
+    },
+  ];
+  if (/^\d+$/.test(env.TRANSLATIONS))
+    items.push({
+      key: "translation",
+      title: "[PStack] 中文翻译待复核",
+      labels: ["needs-translation"],
+      detail: `${detail} · ${env.TRANSLATIONS} 项。检查 docs/translation-queue.md，复核后更新 adapters/zh.json。不阻塞发布。`,
+      resolved: env.TRANSLATIONS === "0" && items[0].resolved,
+    });
+  return items.filter(
+    (item) =>
+      item.key !== "translation" || item.resolved || env.TRANSLATIONS !== "0",
+  );
+}
 export const managed = [
   "upstream-sync",
   "needs-translation",

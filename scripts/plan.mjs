@@ -95,7 +95,7 @@ export function proposal(
       ? pending
         ? "破坏性变化，需人工确认兼容性。"
         : "破坏性变化，已确认该快照的兼容性。"
-      : "未识别到删除或回滚，仍需人工审查。",
+      : "未识别到删除或回滚。",
     ...review,
   ];
   const report = [
@@ -104,7 +104,7 @@ export function proposal(
     "权限、触发与待适配（关键词仅供复核）· " +
       (review.length ? "见上" : "未检出，仍须检查人工授权"),
     "待翻译或复核 · " + (pendingTranslations.join("、") || "无"),
-    "请审核差异及确切提交上的 Verify PStack，合并与发布分开操作。",
+    "仅允许清单内的已验证候选自动合并。需人工接管时，请核对确切提交和验收结果。",
   ].join("\n\n");
   return {
     changed,

@@ -1,6 +1,6 @@
 import { appendFileSync } from "node:fs";
-import { github, incident, run, redact } from "./github.mjs";
-import { readOnly } from "./control.mjs";
+import { github, incident, run, redact, ticket } from "./github.mjs";
+import { readOnly, syncTickets } from "./control.mjs";
 const env = process.env;
 if (env.GITHUB_REF !== "refs/heads/main" || readOnly(env.MODE))
   throw Error("Write denied");
@@ -30,7 +30,15 @@ try {
       action: "failure",
       detail: "上游回滚涉及已发布标签 " + env.RISK,
     });
-  await incident(github(), data);
+  const api = github();
+  if (env.RECHECK === "failure") {
+    data.action = "failure";
+    data.detail = "合并后未能启动 main 验证，请在 main 运行 Verify PStack";
+  }
+  await incident(api, data);
+  if (!failed) {
+    for (const item of syncTickets(env)) await ticket(api, { ...item, run });
+  }
 } catch (e) {
   appendFileSync(
     env.GITHUB_STEP_SUMMARY,

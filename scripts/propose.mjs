@@ -1,9 +1,15 @@
 import { appendFileSync } from "node:fs";
 import { github, redact } from "./github.mjs";
-import { applyEvidence, git } from "./transfer.mjs";
-import { decide, unchanged, proof, readOnly } from "./control.mjs";
+import { applyEvidence, git, sourceChanges } from "./transfer.mjs";
+import {
+  automaticReview,
+  decide,
+  unchanged,
+  proof,
+  readOnly,
+} from "./control.mjs";
 import { state, upstream } from "./remote.mjs";
-import { publishReport, remember } from "./pulls.mjs";
+import { mergeVerified, publishReport, remember } from "./pulls.mjs";
 import { pushCandidate } from "./push.mjs";
 async function propose() {
   const env = process.env;
@@ -41,7 +47,21 @@ async function propose() {
     if (decide(now).action !== "withdraw")
       throw Error("Withdrawal no longer valid");
   } else if (d.action !== "pause") throw Error("Unexpected action");
-  await publishReport(api, d, head);
+  const number = await publishReport(api, d, head);
+  if (number) appendFileSync(env.GITHUB_OUTPUT, `pr=${number}\n`);
+  if (d.action === "propose" && env.AUTO_SYNC === "true") {
+    const reason = automaticReview(d, sourceChanges());
+    if (reason) {
+      appendFileSync(env.GITHUB_OUTPUT, `review=${redact(reason)}\n`);
+    } else {
+      const revision = await mergeVerified(api, d, number, head);
+      appendFileSync(env.GITHUB_OUTPUT, `merged=${revision}\n`);
+      appendFileSync(
+        env.GITHUB_STEP_SUMMARY,
+        `已合并 PR #${number} · ${revision}\n`,
+      );
+    }
+  }
   appendFileSync(
     env.GITHUB_STEP_SUMMARY,
     d.action + " · " + d.reason + " · " + head + "\n",

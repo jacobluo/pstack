@@ -1,5 +1,7 @@
 # PStack Plugins · 每日上游同步与人工发布技术规格
 
+> 这份规格记录最初的人工合并和发布方案。当前自动化范围、权限和接管方式见[维护指南](upstream-sync.md#自动合并与发布)。
+
 [GitHub Issue #2](https://github.com/jacobluo/pstack/issues/2) · `ready-for-agent`
 
 **基线** [v0.1.0](https://github.com/jacobluo/pstack/releases/tag/v0.1.0) · [e91d714](https://github.com/jacobluo/pstack/commit/e91d714c923104f2599a9949c9d8a8c9632404f9) · 2026-12-18

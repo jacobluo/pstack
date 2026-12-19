@@ -1,5 +1,40 @@
 import { bot, redact } from "./github.mjs";
-import { branch, managed } from "./control.mjs";
+import { branch, managed, proof } from "./control.mjs";
+
+export async function mergeVerified(api, d, number, head) {
+  const path = "pulls/" + number;
+  const pr = await api.get(path);
+  if (
+    pr.state !== "open" ||
+    pr.draft ||
+    pr.user.login !== bot ||
+    pr.base.ref !== "main" ||
+    pr.base.sha !== d.base ||
+    pr.head.sha !== head ||
+    pr.head.repo?.full_name !== api.repo ||
+    pr.head.ref !== branch ||
+    !pr.labels.some((l) => l.name === "upstream-sync") ||
+    pr.labels.some(
+      (l) => !["upstream-sync", "needs-translation"].includes(l.name),
+    )
+  )
+    throw Error("PR changed or requires review");
+  const commit = await api.get("git/commits/" + head);
+  proof(
+    d,
+    { ...d, base: (await api.get("git/ref/heads/main")).object.sha },
+    commit.tree.sha,
+  );
+  const result = await api.put(path + "/merge", {
+    sha: head,
+    merge_method: "merge",
+  });
+  if (!result.merged || !/^[a-f0-9]{40}$/.test(result.sha))
+    throw Error("Merge not confirmed");
+  if ((await api.get("git/commits/" + result.sha)).tree.sha !== d.tree)
+    throw Error("Merged tree drift");
+  return result.sha;
+}
 const marker = "<!-- pstack-control ";
 const list = async (api) =>
   (
@@ -98,7 +133,7 @@ export async function publishReport(api, d, head) {
         head: branch,
         base: "main",
         title: "同步 Cursor pstack · " + d.version,
-        body: "自动同步候选。完整的中文报告、双端验证和暂停状态见下方机器人评论。请核对当前提交的检查后再人工合并。",
+        body: "自动同步候选。完整的中文报告、双端验证和暂停状态见下方机器人评论。仅允许清单内的已验证候选自动合并，其他改动需人工审核。",
       },
       async () =>
         (await list(api)).find(
@@ -165,4 +200,5 @@ export async function publishReport(api, d, head) {
     await api.patch("issues/comments/" + old.id, { body });
   if (withdrawn) await api.patch("pulls/" + pr.number, { state: "closed" });
   console.log("PR #" + pr.number + " · " + status + " · " + head);
+  return pr.number;
 }
