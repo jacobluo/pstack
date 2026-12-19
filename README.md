@@ -31,6 +31,31 @@ claude plugin list --json
 
 确认列表中的 `pstack@pstack-plugins` 已启用。若从包含生成包的完整本地副本安装，请在仓库根目录执行命令，并将第一条命令中的 `jacobluo/pstack` 换为 `"$PWD"`。
 
+### CodeBuddy 和通用 Skills CLI（可选）
+
+这两个入口从完整仓库按需导出。使用 Node.js 24.22 以上的 24.x 版本，在仓库根目录运行 `npm ci --ignore-scripts`。导出目录必须不存在；更新时请另选新目录。不要同时启用同名插件或重复安装同名技能。
+
+**CodeBuddy 本地市场**：保留导出目录。模型表使用 `~/.codebuddy/pstack-models.md`，确认后才写入。历史仅使用当前对话和用户提供的项目材料。没有可用的子代理时，只读调查可标记 `DEGRADED` 后继续；需要独立评审的步骤必须标记 `BLOCKED`，不能以自查代替。安装验证不代表所有角色在真实会话中均可用。
+
+```bash
+node scripts/build.mjs "$HOME/pstack-codebuddy" codebuddy
+codebuddy plugin marketplace add "$HOME/pstack-codebuddy"
+codebuddy plugin install pstack@pstack-codebuddy
+codebuddy plugin list --json
+```
+
+**Skills CLI**：只导出独立技能，不含 `poteto-mode`、角色和历史脚本。请从导出目录选择技能，不要让安装器扫描整个仓库。以下示例从仓库导出，再在目标项目中安装。
+
+```bash
+node scripts/build.mjs "$HOME/pstack-standalone" skills
+```
+
+在目标项目根目录执行：
+
+```bash
+npx skills@1.10.1 add "$HOME/pstack-standalone" -s tdd why sharpen
+```
+
 ## 第一次使用：只读调查
 
 在项目中打开新会话，让 `poteto-mode` 调查一个问题。以下示例假设项目包含购物车逻辑，可换成项目中的实际问题。

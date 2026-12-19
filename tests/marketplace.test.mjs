@@ -1,8 +1,112 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import {
+  readFileSync,
+  existsSync,
+  readdirSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import { files, read } from "../scripts/files.mjs";
 import { join } from "node:path";
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+function exportPackage(t, target) {
+  const dir = mkdtempSync(join(tmpdir(), "pstack-export-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const out = join(dir, "result");
+  const build = () =>
+    execFileSync(process.execPath, ["scripts/build.mjs", out, target], {
+      stdio: "pipe",
+    });
+  build();
+  return { out, build };
+}
+
+test("CodeBuddy exports one local market with isolated settings and honest fallback", (t) => {
+  const { out, build } = exportPackage(t, "codebuddy");
+  const market = json(join(out, ".claude-plugin/marketplace.json"));
+  assert.deepEqual(readdirSync(join(out, "plugins")), ["codebuddy"]);
+  assert.equal(market.name, "pstack-codebuddy");
+  assert.throws(build, /already exists|EEXIST/);
+  const root = join(out, market.plugins[0].source);
+  assert.equal(
+    json(join(root, ".claude-plugin/plugin.json")).version,
+    json("upstream.lock.json").version,
+  );
+  for (const dir of ["skills", "agents", "skills/poteto-mode/playbooks"]) {
+    assert.deepEqual(
+      readdirSync(join(root, dir)).sort(),
+      readdirSync(join("upstream/pstack", dir)).sort(),
+    );
+  }
+  const skill = (id) => read(join(root, "skills", id, "SKILL.md"));
+  for (const file of files(root)) {
+    assert.ok(!file.endsWith("sessions.mjs"));
+    if (/^(skills|agents)\/.*\.md$/.test(file))
+      assert.doesNotMatch(
+        read(join(root, file)),
+        /CLAUDE_CONFIG_DIR|\.claude\/|\.codex\/|CODEX_HOME|sessions\.mjs|plugins\/codebuddy\/pstack/,
+        file,
+      );
+  }
+  assert.match(skill("setup-pstack"), /\.codebuddy\/pstack-models\.md/);
+  assert.match(skill("reflect"), /\.codebuddy\/skills\//);
+  assert.match(skill("recall"), /Do not read other clients/);
+  assert.match(skill("poteto-mode"), /separate explicit authorization/);
+  assert.match(skill("how"), /read-only.*DEGRADED/);
+  for (const id of [
+    "poteto-mode",
+    "arena",
+    "no-comments",
+    "swarm",
+    "interrogate",
+  ]) {
+    assert.match(skill(id), /BLOCKED.*independent review/, id);
+  }
+  assert.equal(skill("tdd"), read("upstream/pstack/skills/tdd/SKILL.md"));
+});
+
+test("Skills CLI export offers only standalone explicit skills with one source per name", (t) => {
+  const { out, build } = exportPackage(t, "skills");
+  const ids = readdirSync(join(out, "skills"));
+  assert.throws(build, /already exists|EEXIST/);
+  assert.ok(
+    ids.includes("tdd") && ids.includes("why") && ids.includes("sharpen"),
+  );
+  for (const id of [
+    "setup-pstack",
+    "poteto-mode",
+    "no-comments",
+    "recall",
+    "teach",
+  ])
+    assert.ok(!ids.includes(id));
+  assert.equal(
+    files(out).filter((p) => p.endsWith("/SKILL.md")).length,
+    ids.length,
+  );
+  for (const id of ids) {
+    const path = `skills/${id}/SKILL.md`;
+    assert.equal(read(join(out, path)), read("upstream/pstack/" + path));
+    assert.equal(
+      read(join(out, "skills", id, "LICENSE")),
+      read("upstream/pstack/LICENSE"),
+    );
+    assert.equal(read(join(out, "skills", id, "NOTICE")), read("NOTICE"));
+    assert.equal(
+      parse(read(join(out, path)).split("---")[1])["disable-model-invocation"],
+      true,
+    );
+    assert.equal(
+      parse(read(join(out, "skills", id, "agents/openai.yaml"))).policy
+        .allow_implicit_invocation,
+      false,
+    );
+  }
+});
+
 test("one marketplace exposes both standalone packages at the candidate version", () => {
   for (const [host, index] of [
     ["codex", ".agents/plugins"],

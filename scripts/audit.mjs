@@ -58,11 +58,18 @@ export function audit(out, index, operations) {
       "\n",
   );
 }
-export function checkOperations(root) {
+export function checkOperations(root, host) {
   for (const file of files(root).filter((p) =>
     /^(skills|agents)\/.*\.md$/.test(p),
   )) {
     let text = read(join(root, file));
+    if (
+      host === "codebuddy" &&
+      /CLAUDE_CONFIG_DIR|CODEX_HOME|\.(?:claude|codex)\/|sessions\.mjs/.test(
+        text,
+      )
+    )
+      throw Error("Foreign client configuration or history in " + file);
     if (file === "skills/no-prose/SKILL.md")
       text = text.replace("`.cursor/rules/**`, `.cursor/skills/**`", "");
     mapInstructions(text, (line, number) => {

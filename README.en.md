@@ -31,6 +31,31 @@ claude plugin list --json
 
 Check that `pstack@pstack-plugins` is enabled. To install from a local checkout containing the generated packages, run the commands from the repository root and replace `jacobluo/pstack` with `"$PWD"` in the first command.
 
+### CodeBuddy and Skills CLI (optional)
+
+Export from a full checkout after running `npm ci --ignore-scripts` with Node.js 24.22 or later in the 24.x line. Use a new output directory for each export. Avoid duplicate installations of the same plugin or skill.
+
+**CodeBuddy local marketplace**: keep the exported directory. The optional model sheet is `~/.codebuddy/pstack-models.md`; writes require confirmation. History is limited to this conversation and user-supplied project material. Without delegation, report a read-only fallback as `DEGRADED` and any required independent review as `BLOCKED`. Installation checks do not verify live role execution.
+
+```bash
+node scripts/build.mjs "$HOME/pstack-codebuddy" codebuddy
+codebuddy plugin marketplace add "$HOME/pstack-codebuddy"
+codebuddy plugin install pstack@pstack-codebuddy
+codebuddy plugin list --json
+```
+
+**Skills CLI**: export standalone skills only, without `poteto-mode`, plugin roles or history readers. Point the installer at this export, not the whole repository.
+
+```bash
+node scripts/build.mjs "$HOME/pstack-standalone" skills
+```
+
+Then run in the target project's root:
+
+```bash
+npx skills@1.10.1 add "$HOME/pstack-standalone" -s tdd why sharpen
+```
+
 ## Try a read-only investigation
 
 Open a fresh session in your project and give `poteto-mode` a problem to investigate. If your project has no shopping cart, substitute a bug from your codebase.

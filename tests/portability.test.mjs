@@ -3,6 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { read, files } from "../scripts/files.mjs";
 import { parse } from "yaml";
+import { port } from "../scripts/port.mjs";
+
+test("unknown hosts never inherit Claude commands", () => {
+  assert.throws(
+    () => port("skills/new/SKILL.md", "Run `/why`.", "third", { why: {} }),
+    /Unsupported host: third/,
+  );
+});
 const upstream = "upstream/pstack";
 const hosts = ["codex", "claude-code"];
 const skill = (root, name) => root + "/skills/" + name + "/SKILL.md";

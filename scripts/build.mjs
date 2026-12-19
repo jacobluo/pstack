@@ -28,9 +28,17 @@ if (
   version !== json("package.json").version
 )
   throw Error("Package version must match pinned upstream " + version);
+const destination = process.argv[2] || ".";
+const target = process.argv[3];
+if (target !== undefined && !["codebuddy", "skills"].includes(target))
+  throw Error("Unsupported export: " + target);
+if (target && lstatSync(destination, { throwIfNoEntry: false }))
+  throw Error("Export directory already exists: " + destination);
 const name = "pstack";
 const description =
-  "在 Codex 与 Claude Code 中使用 pstack 的工程工作流，完成架构设计、缺陷复现、测试驱动开发和独立评审。";
+  target === "codebuddy"
+    ? "CodeBuddy 本地插件。历史仅使用当前对话和用户提供的材料。"
+    : "在 Codex 与 Claude Code 中使用 pstack 的工程工作流，完成架构设计、缺陷复现、测试驱动开发和独立评审。";
 const homepage = "https://github.com/jacobluo/pstack";
 const manifest = {
   name,
@@ -41,13 +49,14 @@ const manifest = {
   repository: homepage,
   license: "MIT",
 };
-const market = { name: "pstack-plugins" };
-const destination = process.argv[2] || ".";
-const out = mkdtempSync(join(tmpdir(), "pstack-build-"));
+const market = {
+  name: target === "codebuddy" ? "pstack-codebuddy" : "pstack-plugins",
+};
 const index = inventory();
 guard(index);
+const out = mkdtempSync(join(tmpdir(), "pstack-build-"));
 try {
-  const { labels } = generateDocs(out, index, version);
+  const labels = target ? new Map() : generateDocs(out, index, version).labels;
   const operations = new Map();
   function build(host) {
     const codex = host === "codex";
@@ -88,10 +97,11 @@ try {
         ],
       });
     } else {
-      put(
-        "docs/harness/claude-code/sessions.mjs",
-        read("adapters/claude-code/sessions.mjs"),
-      );
+      if (host === "claude-code")
+        put(
+          "docs/harness/claude-code/sessions.mjs",
+          read("adapters/claude-code/sessions.mjs"),
+        );
       put(".claude-plugin/plugin.json", manifest);
       write(join(out, ".claude-plugin/marketplace.json"), {
         ...market,
@@ -118,7 +128,7 @@ try {
         );
       }
     adapt(root, host, index.skills, operations);
-    checkOperations(root);
+    checkOperations(root, host);
     for (const file of files(root).filter((p) => p.endsWith(".md"))) {
       const text = read(join(root, file));
       const linked = text.replace(
@@ -148,12 +158,17 @@ try {
       if (text !== linked) put(file, linked);
     }
   }
-  build("codex");
-  build("claude-code");
-  audit(out, index, operations);
-  for (const host of ["codex", "claude-code"]) {
-    const tree = join("plugins", host, "pstack");
-    removeObsolete(tree);
+  if (target) {
+    if (target === "skills") exportStandalone();
+    else build(target);
+    mkdirSync(destination);
+  } else {
+    build("codex");
+    build("claude-code");
+    audit(out, index, operations);
+    for (const host of ["codex", "claude-code"]) {
+      removeObsolete(join("plugins", host, "pstack"));
+    }
   }
   for (const file of files(out)) {
     const path = join(destination, file),
@@ -174,6 +189,45 @@ try {
   }
 } finally {
   rmSync(out, { recursive: true, force: true });
+}
+
+// These entries have been reviewed for use without plugin roles or sibling skills.
+function exportStandalone() {
+  for (const id of [
+    "benchmark-checklist",
+    "bro",
+    "correct",
+    "in-your-own-words",
+    "reframe",
+    "sharpen",
+    "tdd",
+    "unslop",
+    "why",
+  ]) {
+    const dir = join("skills", id);
+    const src = join(source, dir);
+    if (
+      !index.skills[id]?.meta["disable-model-invocation"] ||
+      files(src).join() !== "SKILL.md"
+    )
+      throw Error("Review standalone skill resources: " + id);
+    const text = read(join(src, "SKILL.md"));
+    if (
+      /\.\.\/|\]\((?!https?:\/\/|#)|\bsubagent\b|\.claude\/|\.codex\/|\.codebuddy\/|pstack:/i.test(
+        text,
+      )
+    )
+      throw Error("Review standalone skill dependencies: " + id);
+    const dest = join(out, dir);
+    write(join(dest, "SKILL.md"), text);
+    write(
+      join(dest, "agents/openai.yaml"),
+      "policy:\n  allow_implicit_invocation: false\n",
+    );
+    copyFileSync(join(source, "LICENSE"), join(dest, "LICENSE"));
+    copyFileSync("NOTICE", join(dest, "NOTICE"));
+  }
+  checkOperations(out, "skills");
 }
 
 // Only plugin trees are owned wholesale by this generator.

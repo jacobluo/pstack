@@ -32,8 +32,12 @@ export function adapt(root, host, skills, operations) {
           .join("\n") + "\n",
       );
   }
-  put("README.md", read("adapters/README.md"));
-  put("docs/guide/01-setup.md", read("adapters/README.md"));
+  const guide =
+    host === "codebuddy"
+      ? "# PStack · CodeBuddy\n\n从本地导出目录添加市场，安装 `pstack@pstack-codebuddy`。用 `/pstack:tdd` 开始任务。不要同时启用其他同名插件。\n\n仅使用当前对话和用户提供的项目材料；缺少独立评审时报告未完成。推送、创建 PR 和合并分别授权。\n"
+      : read("adapters/README.md");
+  put("README.md", guide);
+  put("docs/guide/01-setup.md", guide);
   for (const path of files(root).filter(
     (p) => p.startsWith("skills/") && p.endsWith(".md"),
   )) {
