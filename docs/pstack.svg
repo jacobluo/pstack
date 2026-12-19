@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="232" viewBox="0 0 1080 232" role="img" aria-labelledby="title desc">
-  <title id="title">PStack for Codex and Claude Code</title>
-  <desc id="desc">A stack of three layers with a terminal prompt. Two branches connect PStack to Codex and Claude Code.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="364" viewBox="0 0 1080 364" role="img" aria-labelledby="title desc">
+  <title id="title">PStack plugins and standalone skills</title>
+  <desc id="desc">Plugins for Codex, Claude Code and CodeBuddy. Skills CLI installs standalone skills for OpenCode, Gemini CLI, GitHub Copilot, Antigravity, Cline and Pi. Upstream: github.com/cursor/plugins/tree/main/pstack.</desc>
   <style>
     .paper { fill: #f4f7f6 }
     .ink { fill: #122d39 }
@@ -25,23 +25,51 @@
       <circle class="dot" cx="10" cy="10" r="1.5"/>
     </pattern>
   </defs>
-  <rect class="paper" width="1080" height="232" rx="20"/>
+  <rect class="paper" width="1080" height="364" rx="20"/>
+  <path class="dot" opacity=".07" d="M0 228H1080V344Q1080 364 1060 364H20Q0 364 0 344Z"/>
+  <path class="wire" opacity=".25" stroke-width="1.5" d="M0 228H1080M305 254V338"/>
+  <text class="ink" x="68" y="289" font-size="30" font-weight="650" letter-spacing="-.7">Other agents</text>
+  <text class="dot" x="69" y="321" font-size="21" font-weight="500">via Skills CLI</text>
+  <g class="dot">
+    <circle cx="350" cy="273" r="4"/><circle cx="350" cy="319" r="4"/>
+    <circle cx="580" cy="273" r="4"/><circle cx="580" cy="319" r="4"/>
+    <circle cx="803" cy="273" r="4"/><circle cx="803" cy="319" r="4"/>
+  </g>
+  <g id="skills-cli-agents" class="ink" font-size="26" font-weight="600" letter-spacing="-.5">
+    <text x="367" y="282">OpenCode</text>
+    <text x="597" y="282">Gemini CLI</text>
+    <text x="820" y="282">GitHub Copilot</text>
+    <text x="367" y="328">Antigravity</text>
+    <text x="597" y="328">Cline</text>
+    <text x="820" y="328">Pi</text>
+  </g>
   <rect x="536" y="22" width="196" height="188" fill="url(#grid)" opacity=".23"/>
-  <g transform="translate(140 74)" stroke-linejoin="round" stroke-width="9">
+  <g transform="translate(135 58) scale(.82)" stroke-linejoin="round" stroke-width="9">
     <path class="layer" d="M-82 84 0 40 82 84 0 128Z"/>
     <path class="middle" d="M-82 42 0-2 82 42 0 86Z"/>
     <path class="top" d="M-82 0 0-44 82 0 0 44Z"/>
     <path d="M-28-10-5 2-28 14M7 14H30" fill="none" stroke="#123e49" stroke-linecap="round"/>
   </g>
-  <text class="ink" x="258" y="147" font-size="88" font-weight="700" letter-spacing="-4">PStack</text>
+  <text class="ink" x="239" y="124" font-size="86" font-weight="700" letter-spacing="-4">PStack</text>
+  <a href="https://github.com/cursor/plugins/tree/main/pstack" aria-label="Upstream: Cursor PStack on GitHub">
+    <g class="wire" transform="translate(69 182)" stroke-width="2" fill="none">
+      <path d="M4 6V16M4 15C4 9 17 13 17 6"/>
+      <circle cx="4" cy="3.5" r="2.5"/>
+      <circle cx="17" cy="3.5" r="2.5"/>
+      <circle cx="4" cy="18.5" r="2.5"/>
+    </g>
+    <text class="dot" x="99" y="200" font-size="20" font-weight="500">github.com/cursor/plugins/tree/main/pstack</text>
+  </a>
   <g class="wire" stroke-width="4" fill="none">
-    <path d="M558 116H602C646 116 638 69 679 69H720M602 116C646 116 638 163 679 163H720"/>
+    <path d="M558 116H708M594 116C640 116 628 52 674 52H708M594 116C640 116 628 180 674 180H708"/>
     <circle class="paper" cx="558" cy="116" r="8"/>
-    <circle class="paper" cx="720" cy="69" r="8"/>
-    <circle class="paper" cx="720" cy="163" r="8"/>
+    <circle class="paper" cx="708" cy="52" r="8"/>
+    <circle class="paper" cx="708" cy="116" r="8"/>
+    <circle class="paper" cx="708" cy="180" r="8"/>
   </g>
-  <g class="ink" font-size="38" font-weight="600" letter-spacing="-1">
-    <text x="756" y="82">Codex</text>
-    <text x="756" y="176">Claude Code</text>
+  <g class="ink" font-size="36" font-weight="600" letter-spacing="-1">
+    <text x="742" y="64">Codex</text>
+    <text x="742" y="128">Claude Code</text>
+    <text x="742" y="192">CodeBuddy</text>
   </g>
 </svg>

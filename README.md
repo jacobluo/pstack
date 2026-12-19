@@ -1,4 +1,4 @@
-# ![PStack 插件：Codex 与 Claude Code](docs/pstack.svg)
+# ![PStack 插件：Codex、Claude Code、CodeBuddy。OpenCode、Gemini CLI、GitHub Copilot、Antigravity、Cline 和 Pi 可通过 Skills CLI 安装独立技能。](docs/pstack.svg)
 
 [![Verify PStack](https://github.com/jacobluo/pstack/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jacobluo/pstack/actions/workflows/check.yml)
 [![Sync Cursor PStack](https://github.com/jacobluo/pstack/actions/workflows/sync.yml/badge.svg?branch=main)](https://github.com/jacobluo/pstack/actions/workflows/sync.yml)

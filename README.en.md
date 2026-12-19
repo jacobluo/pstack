@@ -1,4 +1,4 @@
-# ![PStack plugins for Codex and Claude Code](docs/pstack.svg)
+# ![PStack plugins for Codex, Claude Code and CodeBuddy. Skills CLI installs standalone skills for OpenCode, Gemini CLI, GitHub Copilot, Antigravity, Cline and Pi.](docs/pstack.svg)
 
 [![Verify PStack](https://github.com/jacobluo/pstack/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jacobluo/pstack/actions/workflows/check.yml)
 [![Sync Cursor PStack](https://github.com/jacobluo/pstack/actions/workflows/sync.yml/badge.svg?branch=main)](https://github.com/jacobluo/pstack/actions/workflows/sync.yml)
