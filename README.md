@@ -5,6 +5,8 @@
 [![Latest release](docs/release.svg)](https://github.com/jacobluo/pstack/releases/latest)
 [![MIT](docs/license.svg)](LICENSE)
 
+本项目将 Lauren Tan 为 Cursor 编写的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 移植到其他编程助手。安装 Codex 或 Claude Code 插件后，可以按需使用 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色。
+
 **告诉编程助手你要改什么，怎样才算改对。**
 
 PStack 把功能开发、缺陷修复和性能优化等研发任务整理成工作流。给 `poteto-mode` 一条请求，它会选择合适的流程，按需调用技能，最后报告实际验证结果。
@@ -123,8 +125,6 @@ npx skills@1.10.1 add "$HOME/pstack-standalone" -s tdd why sharpen
 ## 权限与兼容性
 
 推送、创建 PR 和合并需要分别授权。历史查询默认限于当前客户端和项目。清理工作目录前，逐项核对路径和状态。详见[权限与隐私](SECURITY.md)。
-
-本项目将 Lauren Tan 为 Cursor 编写的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 移植到其他编程助手。安装 Codex 或 Claude Code 插件后，可以按需使用 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色。
 
 两个插件基于同一份[上游快照](upstream.lock.json)，版本号与上游一致。构建时保留通用指令，适配技能调用、角色委派和历史查询。遇到未识别的 Cursor 操作，需要人工审核并补充适配规则和回归测试。
 
