@@ -48,6 +48,7 @@ const index = inventory();
 guard(index);
 try {
   const { labels } = generateDocs(out, index, version);
+  const operations = new Map();
   function build(host) {
     const codex = host === "codex";
     const path = "./plugins/" + host + "/pstack";
@@ -116,7 +117,7 @@ try {
             "\n",
         );
       }
-    adapt(root, host, index.skills);
+    adapt(root, host, index.skills, operations);
     checkOperations(root);
     for (const file of files(root).filter((p) => p.endsWith(".md"))) {
       const text = read(join(root, file));
@@ -149,7 +150,7 @@ try {
   }
   build("codex");
   build("claude-code");
-  audit(out, index);
+  audit(out, index, operations);
   for (const host of ["codex", "claude-code"]) {
     const tree = join("plugins", host, "pstack");
     removeObsolete(tree);

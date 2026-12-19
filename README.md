@@ -1,51 +1,84 @@
-# PStack Plugins
+# ![PStack 插件：Codex 与 Claude Code](docs/pstack.svg)
 
 [![Verify PStack](https://github.com/jacobluo/pstack/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jacobluo/pstack/actions/workflows/check.yml)
 [![Sync Cursor PStack](https://github.com/jacobluo/pstack/actions/workflows/sync.yml/badge.svg?branch=main)](https://github.com/jacobluo/pstack/actions/workflows/sync.yml)
 [![Latest release](docs/release.svg)](https://github.com/jacobluo/pstack/releases/latest)
 [![MIT](docs/license.svg)](LICENSE)
 
-[同步 PR](https://github.com/jacobluo/pstack/pulls?q=is%3Apr+is%3Aopen+label%3Aupstream-sync) · [同步故障](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-failure) · [回滚风险](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-risk)
+**当前版本 0.15.51** · [English](README.en.md) · [技能示例](docs/skills.md) · [工作流索引](docs/playbooks.md) · [变更记录](CHANGELOG.md)
 
-把 [Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) 的工程工作流带到 Codex 和 Claude Code。安装一个插件，按需使用 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色。社区维护，原作者 Lauren Tan。 [English](README.en.md)
-
-**当前版本 0.15.51** · 与锁定的 Cursor pstack 同版 · [移植审计](docs/skill-portability.md) · [验证记录](docs/compatibility.md) · [来源与贡献](NOTICE)
+PStack 将 Lauren Tan 为 Cursor 编写的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 移植到 Codex 和 Claude Code。在任一客户端安装插件，即可按需使用 60 个技能（含 24 条工程原则）、22 个工作流和 2 个角色。
 
 ## 安装
 
-有完整仓库的本地副本时，在仓库根目录执行对应的两条命令。用户安装无需 npm 构建。从 GitHub 安装时，可将第一条命令中的 `"$PWD"` 换为 `jacobluo/pstack`。
+选择一个客户端，在终端执行对应的命令。安装无需运行 npm 构建。
 
-**Codex CLI**
+### Codex CLI
 
 ```bash
-codex plugin marketplace add "$PWD"
+codex plugin marketplace add jacobluo/pstack
 codex plugin add pstack@pstack-plugins
+codex plugin list --json
 ```
 
-**Claude Code CLI**
+### Claude Code CLI
 
 ```bash
-claude plugin marketplace add "$PWD"
+claude plugin marketplace add jacobluo/pstack
 claude plugin install pstack@pstack-plugins
+claude plugin list --json
 ```
 
-重开会话，选择 `poteto-help` 查看帮助。首次使用可以直接输入以下示例。
+确认列表中的 `pstack@pstack-plugins` 已启用。若从包含生成包的完整本地副本安装，请在仓库根目录执行命令，并将第一条命令中的 `jacobluo/pstack` 换为 `"$PWD"`。
 
-| | 只读调查示例 |
-|---|---|
-| Codex | `$pstack:poteto-mode 只读调查购物车数量为什么会变成负数，给出复现步骤。` |
-| Claude Code | `/pstack:poteto-mode 只读调查购物车数量为什么会变成负数，给出复现步骤。` |
+## 第一次使用：只读调查
 
-插件默认沿用客户端模型。除 setup-pstack 外，其余技能都需显式选择，已启动的工作流会按需读取配套技能。推送、创建 PR 和合并分别需要明确授权。启用前请阅读[操作边界](SECURITY.md)，尤其是历史检索和工作目录清理。
+在项目中打开新会话，让 `poteto-mode` 调查一个问题。以下示例假设项目包含购物车逻辑，可换成项目中的实际问题。
 
-## 选择入口
+**Codex**
 
-- [第一次使用](docs/getting-started.md) · [全部技能及示例](docs/skills.md) · [工作流索引](docs/playbooks.md)
-- [Codex](docs/codex.md) · [Claude Code](docs/claude-code.md) · [角色与预算](docs/configuration.md) · [故障排查](docs/troubleshooting.md)
-- [架构](docs/architecture.md) · [上游同步](docs/upstream-sync.md) · [变更记录](CHANGELOG.md) · [参与开发](CONTRIBUTING.md)
+```text
+$pstack:poteto-mode 只读调查购物车数量为什么会变成负数，不修改文件。
+列出代码证据、复现步骤和待验证的假设。
+```
 
-MIT 许可见 [LICENSE](LICENSE)。本项目由社区独立维护，未获 Cursor、OpenAI 或 Anthropic 官方背书。
+**Claude Code**
 
-## 更新
+```text
+/pstack:poteto-mode 只读调查购物车数量为什么会变成负数，不修改文件。
+列出代码证据、复现步骤和待验证的假设。
+```
 
-在客户端刷新市场，再更新插件并重开会话。默认安装跟随 main。两个插件与锁定的 Cursor pstack 同版。若上游只改内容而版本未变，客户端可能保留旧缓存，见[同版更新](docs/upstream-sync.md#同版更新)。同步绿灯也可能表示没有变化或已暂停，请点开运行摘要查看动作。正式版本需单独[手动发布](docs/upstream-sync.md)。
+检查回答是否区分了证据和假设，并确认工作区没有变化。找不到入口时，查看 [Codex 指南](docs/codex.md)、[Claude Code 指南](docs/claude-code.md)或[故障排查](docs/troubleshooting.md)。
+
+> **权限边界**：只读要求不能替代客户端沙箱。推送、创建 PR 和合并需要分别明确授权。历史查询默认限于当前客户端和项目。清理工作目录前，逐项核对路径和状态。详见[权限与隐私](SECURITY.md)。
+
+## 按任务选择技能
+
+在客户端显式选择技能。`poteto-mode` 会根据任务选择工作流，并按需读取配套技能。工作流名称不是独立命令。
+
+| 任务 | 选择技能 | 示例请求 |
+| --- | --- | --- |
+| 不确定从哪里开始 | `poteto-help` | 测试偶尔失败，该用哪个技能？ |
+| 定位性能问题 | `poteto-mode` | 对比两次查询的性能基线，先报告差异。 |
+| 修复已确认的问题 | `tdd` | 先写回归测试复现负数问题，再做最小修复，不提交。 |
+| 独立复核改动 | `interrogate` | 最多使用两个子代理，检查库存扣减的边界条件。 |
+| 拆解迁移计划 | `poteto-mode` | 把数据库迁移拆成可独立验收的阶段，只写计划。 |
+
+插件默认沿用客户端模型，无需预先配置角色。只有 `setup-pstack` 允许隐式调用。详见[首次使用指南](docs/getting-started.md)和[角色与预算](docs/configuration.md)。
+
+## 移植范围
+
+两个插件使用同一份[锁定的上游快照](upstream.lock.json)，版本号与上游一致。构建时保留通用指令，按已知格式适配技能调用、角色委派和历史查询等操作。未知的 Cursor 操作需要人工审核、补充适配规则和回归测试。
+
+不包含 Cursor Automations。部分集成需要 Node.js、GitHub CLI 或证明工具。安装和指令加载通过验证，不代表所有模型、子代理或图形界面都已实测。参见[移植审计](docs/skill-portability.md)、[验证记录](docs/compatibility.md)和[架构](docs/architecture.md)。
+
+## 更新与维护
+
+默认安装跟随 `main`。刷新市场，更新插件，然后重开会话。本地市场需先将仓库更新到目标提交。如果上游只改内容而未升版，客户端可能仍使用旧缓存。请按[同版更新](docs/upstream-sync.md#同版更新)刷新或重装插件。已发布的标签保持不变。
+
+同步检查通过也可能表示没有变化或提案已暂停。请查看[运行摘要](https://github.com/jacobluo/pstack/actions/workflows/sync.yml)，合并前人工审阅差异。正式版本需单独[手动发布](docs/upstream-sync.md)。
+
+[同步 PR](https://github.com/jacobluo/pstack/pulls?q=is%3Apr+is%3Aopen+label%3Aupstream-sync) · [同步故障](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-failure) · [回滚风险](https://github.com/jacobluo/pstack/issues?q=is%3Aissue+is%3Aopen+label%3Aupstream-risk) · [参与开发](CONTRIBUTING.md)
+
+本项目由社区独立维护，未获 Cursor、OpenAI 或 Anthropic 官方背书。详见[来源与贡献](NOTICE)及 [MIT 许可证](LICENSE)。

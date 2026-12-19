@@ -2,7 +2,7 @@ import { read } from "./files.mjs";
 
 // Only rewrite host operations. The remainder (including a skill's frontmatter)
 // comes from the pinned snapshot. Never scan prose for arbitrary slash tokens.
-export function port(file, text, host, skills) {
+export function port(file, text, host, skills, applied = new Set()) {
   const codex = host === "codex";
   const command = codex ? "$pstack:" : "/pstack:";
   const sheet = codex
@@ -215,16 +215,6 @@ export function port(file, text, host, skills) {
           .replace("`/loop`", "A recurring run")
           .replace("/principle-<name>", command + "principle-<name>");
         break;
-      case "how":
-        body = body.replace(
-          "one Task subagent with `subagent_type: generalPurpose` and `readonly: true`",
-          "one " +
-            agent +
-            (codex
-              ? " delegate with a read-only brief"
-              : ' delegate with `subagent_type: "Explore"`'),
-        );
-        break;
       case "no-comments":
         body = body
           .replace(
@@ -369,24 +359,97 @@ export function port(file, text, host, skills) {
       .replace("`/loop`", "the available scheduler")
       .replace("/loop until done", "repeat until done");
   }
-  if (
-    [
-      "poteto-help",
-      "poteto-mode",
-      "setup-pstack",
-      "ketchup",
-      "ketchup-video",
-      "no-comments",
-      "create-formal-verification-skill",
-      "maintain-formal-verification-skill",
-      "maintain-verification-skill",
-      "create-verification-skill",
-    ].includes(id)
-  )
-    body = body.replace(
-      /(^|[`\s"'[(])\/([a-z][a-z-]*)(?=[`\s.,!?)]|$)/gm,
-      (match, before, name) =>
-        Object.hasOwn(skills, name) ? before + command + name : match,
+  const commandGuide = [
+    "poteto-help/SKILL.md",
+    "poteto-help/references/prompting.md",
+    "poteto-help/references/recipes.md",
+    "poteto-mode/SKILL.md",
+    "poteto-mode/playbooks/autopilot-full.md",
+    "setup-pstack/SKILL.md",
+    "ketchup/SKILL.md",
+    "ketchup-video/SKILL.md",
+    "no-comments/SKILL.md",
+    "create-formal-verification-skill/SKILL.md",
+    "maintain-formal-verification-skill/SKILL.md",
+    "maintain-verification-skill/SKILL.md",
+    "create-verification-skill/SKILL.md",
+  ].includes(file.slice("skills/".length));
+  const note = (reason) =>
+    applied.add(
+      (file === `skills/${id}/SKILL.md` ? "" : "附属文档：") + reason,
     );
-  return header + body;
+  return (
+    header +
+    mapInstructions(body, (line) => {
+      const call = skillCall(line);
+      if (call?.standalone && Object.hasOwn(skills, call.name)) {
+        note("同包技能命令");
+        return line.replace("`/", "`" + command);
+      }
+      // A guide's inline examples must not swallow a new, ambiguous instruction.
+      if (commandGuide && !call?.direct)
+        line = line.replace(
+          /(^|[`\s"'[(])\/([a-z0-9][a-z0-9-]*)(?=[`\s.,!?)]|$)/g,
+          (match, before, name) =>
+            Object.hasOwn(skills, name) ? before + command + name : match,
+        );
+      return line.replace(
+        /^( {0,3}(?:(?:[-*+]|\d+[.)]) +)?Spawn one )Task subagent with `subagent_type: generalPurpose` and `readonly: true`(?=(?: that explores and explains in one pass\.(?: Give it the user's question and this brief:)?|\.?)[ \t]*\r?$)/,
+        (_, prefix) => {
+          note("只读调查。Codex 的只读指令仍受沙箱权限约束");
+          return (
+            prefix +
+            agent +
+            (codex
+              ? " delegate with a read-only brief"
+              : ' delegate with `subagent_type: "Explore"`')
+          );
+        },
+      );
+    })
+  );
+}
+
+export function skillCall(line) {
+  const match =
+    /\b(run|invoke|call|execute)\s+(`?)\/([a-z0-9][\w-]*)(?![\w/:-]|\.\w)/i.exec(
+      line,
+    );
+  if (!match) return;
+  const [, verb, quote, name] = match;
+  const direct = /^ {0,3}(?:(?:[-*+]|\d+[.)]) +)?$/.test(
+    line.slice(0, match.index),
+  );
+  const rest = line.slice(match.index + match[0].length).trimEnd();
+  const standalone =
+    direct &&
+    verb.toLowerCase() === "run" &&
+    quote &&
+    (rest === "`" || rest === "`.");
+  return { name, direct, standalone };
+}
+
+export function mapInstructions(text, transform) {
+  let fence = "";
+  return text
+    .split("\n")
+    .map((line, index) => {
+      const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+      if (fence) {
+        if (marker && marker[1].startsWith(fence) && !marker[2].trim())
+          fence = "";
+        return line;
+      }
+      if (marker) {
+        fence = marker[1];
+        return line;
+      }
+      if (
+        /^(?: {4}|\t)/.test(line) ||
+        /^ {0,3}Audit `[^`]+`(?: (?:and|or) `[^`]+`)*\.?\s*$/i.test(line)
+      )
+        return line;
+      return transform(line, index + 1);
+    })
+    .join("\n");
 }

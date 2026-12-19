@@ -53,6 +53,11 @@ function market(t) {
 test("new skills and playbooks ship to both hosts with traceable fallback and can be translated", (t) => {
   const { path, skill, run } = market(t);
   const count = readdirSync(path("upstream/pstack/skills")).length;
+  const version = json(path("upstream.lock.json")).version;
+  for (const name of ["README.md", "README.en.md"]) {
+    const file = path(name);
+    write(file, read(file).replace(version, "0.0.0"));
+  }
   for (let i = 1; i <= 5; i++)
     skill("extra-" + i, i === 1 ? "Find slow code" : "");
   write(
@@ -60,6 +65,12 @@ test("new skills and playbooks ship to both hosts with traceable fallback and ca
     "### Extra workflow\n",
   );
   run("build");
+  const zh = read(path("README.md"));
+  const en = read(path("README.en.md"));
+  assert.ok(zh.includes(`**当前版本 ${version}**`));
+  assert.ok(en.includes(`**Current version ${version}**`));
+  assert.ok(zh.includes(`按需使用 ${count + 5} 个技能`));
+  assert.ok(en.includes(`plugin with ${count + 5} skills`));
   for (const host of ["codex", "claude-code"]) {
     const root = path("plugins/" + host + "/pstack/skills");
     assert.equal(readdirSync(root).length, count + 5);
@@ -173,14 +184,135 @@ test("review direct dependencies once, without invalidating unrelated translatio
   assert.equal(statSync(output).mtimeMs, mtimeMs);
   run("validate");
 });
-test("unmapped host operations block generation even inside a new reference", (t) => {
+test("a new skill can delegate the same read-only investigation as how", (t) => {
   const { path, run, skill } = market(t);
   skill("future");
-  write(
-    path("upstream/pstack/skills/future/references/details.md"),
-    "Spawn `Task` with `subagent_type: generalPurpose`.",
+  const entry = "skills/future/SKILL.md";
+  const source = path("upstream/pstack/" + entry);
+  const task =
+    "Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass.\n";
+  write(source, read(source) + task);
+  run("build");
+  for (const [host, delegate] of [
+    ["codex", "`spawn_agent` delegate with a read-only brief"],
+    ["claude-code", '`Agent` delegate with `subagent_type: "Explore"`'],
+  ]) {
+    assert.equal(
+      read(path(`plugins/${host}/pstack/${entry}`)),
+      read(source).replace(
+        task,
+        `Spawn one ${delegate} that explores and explains in one pass.\n`,
+      ),
+    );
+  }
+  assert.match(
+    read(path("docs/skill-portability.md")),
+    /`future` \| 转换 \| 转换 \| .*只读/,
   );
-  assert.throws(() => run("build"), /future\/references\/details/);
+  assert.match(
+    read(path("plugins/codex/pstack/skills/future/agents/openai.yaml")),
+    /allow_implicit_invocation: false/,
+  );
+});
+
+test("only explicit sibling commands in instructions are ported across skills and playbooks", (t) => {
+  const { path, run, skill } = market(t);
+  skill("future");
+  skill("new-2");
+  const files = [
+    "future/SKILL.md",
+    "new-2/references/demo.md",
+    "poteto-mode/playbooks/example.md",
+    "poteto-help/references/recipes.md",
+  ];
+  const examples =
+    "```text\nRun `/why`\n```\n~~~\nRun `/missing`\n~~~\nAudit `/why` and `/tmp/log`.\nAudit `Task`.\nUse `/tmp` for logs.\n\n    Run `/missing`.\n";
+  for (const file of files) {
+    const source = path("upstream/pstack/skills/" + file);
+    write(
+      source,
+      (file.endsWith("SKILL.md") ? read(source) : "### Demo\n") +
+        "Run `/why`.\n- run `/new-2`\n" +
+        examples,
+    );
+  }
+  run("build");
+  for (const [host, prefix] of [
+    ["codex", "$pstack:"],
+    ["claude-code", "/pstack:"],
+  ]) {
+    for (const file of files) {
+      const output = read(path(`plugins/${host}/pstack/skills/${file}`));
+      assert.ok(
+        output.endsWith(
+          "Run `" + prefix + "why`.\n- run `" + prefix + "new-2`\n" + examples,
+        ),
+        output,
+      );
+    }
+  }
+  const report = read(path("docs/skill-portability.md"));
+  assert.match(report, /`future` \| 转换 \| 转换 \| .*同包/);
+  assert.match(report, /`new-2` \| 原样 \| 原样 \| .*附属.*同包/);
+});
+
+test("removed command targets block the candidate and preserve both previous packages", (t) => {
+  const { path, run, skill } = market(t);
+  skill("future");
+  skill("target");
+  const ref = "skills/future/references/details.md";
+  write(path("upstream/pstack/" + ref), "# Details\n\nRun `/target`.\n");
+  run("build");
+  const packages = () =>
+    ["codex", "claude-code"].map((host) => digest(path(`plugins/${host}`)));
+  const before = packages();
+  rmSync(path("upstream/pstack/skills/target"), { recursive: true });
+  assert.throws(
+    () => run("build"),
+    /future\/references\/details.md:3.*\/target/,
+  );
+  assert.deepEqual(packages(), before);
+});
+
+test("unmapped operations report the instruction line, not fenced examples", (t) => {
+  const { path, run, skill } = market(t);
+  skill("future");
+  const ref = path("upstream/pstack/skills/future/references/details.md");
+  const task =
+    "Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true`";
+  for (const { instruction, error } of [
+    {
+      instruction: "Spawn `Task` with `subagent_type: generalPurpose`.",
+      error: /details.md:4.*Task/,
+    },
+    {
+      instruction: task + " and `model: custom`.",
+      error: /details.md:4.*Task/,
+    },
+    {
+      instruction: "Run `/why` with different permissions.",
+      error: /details.md:4.*\/why/,
+    },
+    { instruction: "Invoke `/unknown`.", error: /details.md:4.*\/unknown/ },
+    {
+      instruction: "Run `/missing`; then stop.",
+      error: /details.md:4.*\/missing/,
+    },
+    {
+      instruction:
+        task + " that explores and explains in one pass. Set `model: custom`.",
+      error: /details.md:4.*Task/,
+    },
+  ]) {
+    write(ref, `~~~text\n${task}.\n~~~\n${instruction}\n`);
+    assert.throws(() => run("build"), error);
+  }
+  rmSync(ref);
+  write(
+    path("upstream/pstack/skills/poteto-help/references/recipes.md"),
+    "Run `/why` with different permissions.\n",
+  );
+  assert.throws(() => run("build"), /recipes.md:1.*\/why/);
 });
 
 test("worker changes invalidate the referring mode without reprocessing every playbook", (t) => {

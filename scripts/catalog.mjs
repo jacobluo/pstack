@@ -193,18 +193,15 @@ export function generateDocs(out, index, version) {
   );
   put(
     "README.en.md",
-    read("README.en.md").replace(
-      /plugin with .*? agent roles/,
-      "plugin with " +
-        n +
-        " skills, including " +
-        p +
-        " principles, " +
-        b +
-        " playbooks and " +
-        a +
-        " agent roles",
-    ),
+    read("README.en.md")
+      .replace(
+        /plugin with .*? agent roles/,
+        `plugin with ${n} skills, including ${p} principles, ${b} playbooks and ${a} agent roles`,
+      )
+      .replace(
+        /\*\*Current version [\d.]+\*\*/,
+        `**Current version ${version}**`,
+      ),
   );
   return { labels, summary };
 }

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="232" viewBox="0 0 1080 232" role="img" aria-labelledby="title desc">
+  <title id="title">PStack for Codex and Claude Code</title>
+  <desc id="desc">A stack of three layers with a terminal prompt. Two branches connect PStack to Codex and Claude Code.</desc>
+  <style>
+    .paper { fill: #f4f7f6 }
+    .ink { fill: #122d39 }
+    .layer { fill: #123e49 }
+    .middle { fill: #28877e }
+    .top { fill: #7fe3bf }
+    .wire { stroke: #237b70 }
+    .dot { fill: #237b70 }
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #101e26 }
+      .ink { fill: #eef8f6 }
+      .layer { fill: #276071 }
+      .middle { fill: #329d92 }
+      .top { fill: #8ef1c8 }
+      .wire { stroke: #68d5b5 }
+      .dot { fill: #68d5b5 }
+    }
+  </style>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle class="dot" cx="10" cy="10" r="1.5"/>
+    </pattern>
+  </defs>
+  <rect class="paper" width="1080" height="232" rx="20"/>
+  <rect x="536" y="22" width="196" height="188" fill="url(#grid)" opacity=".23"/>
+  <g transform="translate(140 74)" stroke-linejoin="round" stroke-width="9">
+    <path class="layer" d="M-82 84 0 40 82 84 0 128Z"/>
+    <path class="middle" d="M-82 42 0-2 82 42 0 86Z"/>
+    <path class="top" d="M-82 0 0-44 82 0 0 44Z"/>
+    <path d="M-28-10-5 2-28 14M7 14H30" fill="none" stroke="#123e49" stroke-linecap="round"/>
+  </g>
+  <text class="ink" x="258" y="147" font-size="88" font-weight="700" letter-spacing="-4">PStack</text>
+  <g class="wire" stroke-width="4" fill="none">
+    <path d="M558 116H602C646 116 638 69 679 69H720M602 116C646 116 638 163 679 163H720"/>
+    <circle class="paper" cx="558" cy="116" r="8"/>
+    <circle class="paper" cx="720" cy="69" r="8"/>
+    <circle class="paper" cx="720" cy="163" r="8"/>
+  </g>
+  <g class="ink" font-size="38" font-weight="600" letter-spacing="-1">
+    <text x="756" y="82">Codex</text>
+    <text x="756" y="176">Claude Code</text>
+  </g>
+</svg>

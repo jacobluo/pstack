@@ -3,7 +3,7 @@ import { read, write, files } from "./files.mjs";
 import { join } from "node:path";
 import { parse } from "yaml";
 
-export function adapt(root, host, skills) {
+export function adapt(root, host, skills, operations) {
   const codex = host === "codex";
   const get = (file) => read(join(root, file));
   const put = (file, value) => write(join(root, file), value);
@@ -38,7 +38,10 @@ export function adapt(root, host, skills) {
     (p) => p.startsWith("skills/") && p.endsWith(".md"),
   )) {
     const before = get(path);
-    const after = port(path, before, host, skills);
+    const id = path.split("/")[1];
+    const applied = operations.get(id) ?? new Set();
+    const after = port(path, before, host, skills, applied);
+    if (applied.size) operations.set(id, applied);
     if (before !== after) put(path, after);
   }
   const mode = "skills/poteto-mode/";

@@ -1,5 +1,6 @@
 import { files, read, write } from "./files.mjs";
 import { join } from "node:path";
+import { mapInstructions, skillCall } from "./port.mjs";
 
 // Classify platform operations, not every mention of another product.
 const reasons = {
@@ -11,7 +12,6 @@ const reasons = {
   arena: "并行委派和模型表。无异厂商模型时不能交叉评判",
   interrogate: "通用子代理，通过 arena 选择评审组。受可用模型限制",
   swarm: "并行委派、起点和工作树。工作树不提供云主机隔离",
-  how: "只读调查。Codex 的只读指令仍受沙箱权限约束",
   "no-comments": "命名评审角色和同包技能。Codex 可传递角色文件",
   "automate-me": "工作区会话、提问、技能写入路径和调用开关",
   reflect: "个人和项目技能副本路径",
@@ -29,7 +29,7 @@ const reasons = {
   "figure-it-out": "涉及通用委派与工具调用",
   statechart: "渲染需要相应工具",
 };
-export function audit(out, index) {
+export function audit(out, index, operations) {
   const rows = Object.keys(index.skills).map((id) => {
     const path = join("skills", id, "SKILL.md");
     const source = read(join("upstream/pstack", path));
@@ -44,7 +44,9 @@ export function audit(out, index) {
       "` | " +
       status.join(" | ") +
       " | " +
-      (reasons[id] ||
+      ([reasons[id], ...(operations.get(id) ?? [])]
+        .filter(Boolean)
+        .join("、") ||
         (status.includes("转换") ? "检查构建差异" : "无平台专用操作")) +
       " |"
     );
@@ -63,12 +65,20 @@ export function checkOperations(root) {
     let text = read(join(root, file));
     if (file === "skills/no-prose/SKILL.md")
       text = text.replace("`.cursor/rules/**`, `.cursor/skills/**`", "");
-    const unmapped = text.match(
-      /\.cursor\/|agent-transcripts\/|`Task`|\bTask subagent|generalPurpose|AskQuestion|cloud_base_branch|run_in_background:|environment: "cloud"|cursor-team-kit|`\/loop`|Custom Mode|root agent's store|described in the adapter|docs\/harness\/[\w-]+\.md|claude-opus-5-|gemini-4-/,
-    );
-    if (unmapped)
-      throw Error(
-        "Unmapped platform instruction in " + file + ": " + unmapped[0],
+    mapInstructions(text, (line, number) => {
+      const unmapped = line.match(
+        /\.cursor\/|agent-transcripts\/|`Task`|\bTask subagent|generalPurpose|AskQuestion|cloud_base_branch|run_in_background:|environment: "cloud"|cursor-team-kit|`\/loop`|Custom Mode|root agent's store|described in the adapter|docs\/harness\/[\w-]+\.md|claude-opus-5-|gemini-4-/,
       );
+      const call = file.startsWith("skills/") ? skillCall(line) : undefined;
+      if (call)
+        throw Error(
+          `${file}:${number}: ${call.standalone ? "Unknown skill" : "Ambiguous skill invocation"} /${call.name}`,
+        );
+      if (unmapped)
+        throw Error(
+          `Unmapped platform instruction in ${file}:${number}: ${unmapped[0]}. Check target and arguments.`,
+        );
+      return line;
+    });
   }
 }
