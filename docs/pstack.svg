@@ -1,75 +1,82 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="364" viewBox="0 0 1080 364" role="img" aria-labelledby="title desc">
-  <title id="title">PStack plugins and standalone skills</title>
-  <desc id="desc">Plugins for Codex, Claude Code and CodeBuddy. Skills CLI installs standalone skills for OpenCode, Gemini CLI, GitHub Copilot, Antigravity, Cline and Pi. Upstream: github.com/cursor/plugins/tree/main/pstack.</desc>
+  <title id="title">PStack · cursor/plugins/pstack to jacobluo/pstack</title>
+  <desc id="desc">This repository syncs PStack from github.com/cursor/plugins/tree/main/pstack. Plugins: Codex, Claude Code and CodeBuddy. Standalone skills via Skills CLI: OpenCode, Gemini CLI, GitHub Copilot, Antigravity, Cline, Pi and other compatible agents.</desc>
   <style>
-    .paper { fill: #f4f7f6 }
-    .ink { fill: #122d39 }
-    .layer { fill: #123e49 }
-    .middle { fill: #28877e }
-    .top { fill: #7fe3bf }
-    .wire { stroke: #237b70 }
-    .dot { fill: #237b70 }
-    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif }
+    .paper { fill: #f5faff; stroke: #d3e5f5 }
+    .grid { fill: #cde2f4 }
+    .card { fill: #fff; stroke: #c8deef }
+    .mirror { fill: #e1f2ff; stroke: #62b3ed; stroke-width: 1.7 }
+    .wire { fill: none; stroke: #86c5f2; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+    .trunk { stroke: #419fe5; stroke-width: 2.3 }
+    .dot { fill: #419fe5 }
+    .ring { fill: none; stroke: #419fe5; stroke-width: 1.6 }
+    text { fill: #152e44; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-weight: 600; font-size: 16px }
+    .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace }
+    .repo { font-size: 18px; font-weight: 700; letter-spacing: -.5px }
+    .caption { fill: #455f76; font-size: 14px; font-weight: 500 }
+    .label { font-size: 13px; letter-spacing: 1.4px }
+    .accent { fill: #17679f }
     @media (prefers-color-scheme: dark) {
-      .paper { fill: #101e26 }
-      .ink { fill: #eef8f6 }
-      .layer { fill: #276071 }
-      .middle { fill: #329d92 }
-      .top { fill: #8ef1c8 }
-      .wire { stroke: #68d5b5 }
-      .dot { fill: #68d5b5 }
+      .paper { fill: #0e1925; stroke: #2c4359 }
+      .grid { fill: #243e55 }
+      .card { fill: #152638; stroke: #34536e }
+      .mirror { fill: #183c59; stroke: #80caff }
+      .wire { stroke: #639fc9 }
+      .trunk, .ring { stroke: #8bd0ff }
+      .dot, .accent { fill: #a1daff }
+      text { fill: #eef7ff }
+      .caption { fill: #bcd4e9 }
     }
   </style>
   <defs>
-    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle class="dot" cx="10" cy="10" r="1.5"/>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle class="grid" cx="1.5" cy="1.5" r="1.1"/>
     </pattern>
+    <rect id="agent" class="card" width="244" height="28" rx="8"/>
+    <circle id="plugin" class="dot" cx="17" cy="14" r="4.2"/>
+    <circle id="skill" class="ring" cx="17" cy="14" r="3.6"/>
   </defs>
-  <rect class="paper" width="1080" height="364" rx="20"/>
-  <path class="dot" opacity=".07" d="M0 228H1080V344Q1080 364 1060 364H20Q0 364 0 344Z"/>
-  <path class="wire" opacity=".25" stroke-width="1.5" d="M0 228H1080M305 254V338"/>
-  <text class="ink" x="68" y="289" font-size="30" font-weight="650" letter-spacing="-.7">Other agents</text>
-  <text class="dot" x="69" y="321" font-size="21" font-weight="500">via Skills CLI</text>
-  <g class="dot">
-    <circle cx="350" cy="273" r="4"/><circle cx="350" cy="319" r="4"/>
-    <circle cx="580" cy="273" r="4"/><circle cx="580" cy="319" r="4"/>
-    <circle cx="803" cy="273" r="4"/><circle cx="803" cy="319" r="4"/>
-  </g>
-  <g id="skills-cli-agents" class="ink" font-size="26" font-weight="600" letter-spacing="-.5">
-    <text x="367" y="282">OpenCode</text>
-    <text x="597" y="282">Gemini CLI</text>
-    <text x="820" y="282">GitHub Copilot</text>
-    <text x="367" y="328">Antigravity</text>
-    <text x="597" y="328">Cline</text>
-    <text x="820" y="328">Pi</text>
-  </g>
-  <rect x="536" y="22" width="196" height="188" fill="url(#grid)" opacity=".23"/>
-  <g transform="translate(135 58) scale(.82)" stroke-linejoin="round" stroke-width="9">
-    <path class="layer" d="M-82 84 0 40 82 84 0 128Z"/>
-    <path class="middle" d="M-82 42 0-2 82 42 0 86Z"/>
-    <path class="top" d="M-82 0 0-44 82 0 0 44Z"/>
-    <path d="M-28-10-5 2-28 14M7 14H30" fill="none" stroke="#123e49" stroke-linecap="round"/>
-  </g>
-  <text class="ink" x="239" y="124" font-size="86" font-weight="700" letter-spacing="-4">PStack</text>
-  <a href="https://github.com/cursor/plugins/tree/main/pstack" aria-label="Upstream: Cursor PStack on GitHub">
-    <g class="wire" transform="translate(69 182)" stroke-width="2" fill="none">
-      <path d="M4 6V16M4 15C4 9 17 13 17 6"/>
-      <circle cx="4" cy="3.5" r="2.5"/>
-      <circle cx="17" cy="3.5" r="2.5"/>
-      <circle cx="4" cy="18.5" r="2.5"/>
-    </g>
-    <text class="dot" x="99" y="200" font-size="20" font-weight="500">github.com/cursor/plugins/tree/main/pstack</text>
+  <rect class="paper" x=".5" y=".5" width="1079" height="363" rx="21"/>
+  <rect x="1" y="1" width="1078" height="362" rx="21" fill="url(#dots)"/>
+
+  <a href="https://github.com/cursor/plugins/tree/main/pstack" aria-label="Cursor PStack on GitHub">
+    <rect class="card" x="44" y="136" width="266" height="92" rx="14"/>
+    <text class="mono caption label" x="64" y="170">UPSTREAM</text>
+    <text class="mono repo" x="64" y="201">cursor/plugins/pstack</text>
   </a>
-  <g class="wire" stroke-width="4" fill="none">
-    <path d="M558 116H708M594 116C640 116 628 52 674 52H708M594 116C640 116 628 180 674 180H708"/>
-    <circle class="paper" cx="558" cy="116" r="8"/>
-    <circle class="paper" cx="708" cy="52" r="8"/>
-    <circle class="paper" cx="708" cy="116" r="8"/>
-    <circle class="paper" cx="708" cy="180" r="8"/>
+  <path class="wire" d="M311 182H377M369 177L377 182L369 187"/>
+  <text class="mono caption" x="344" y="168" text-anchor="middle">sync</text>
+  <a href="https://github.com/jacobluo/pstack" aria-label="PStack community adapters on GitHub">
+    <rect class="mirror" x="382" y="136" width="254" height="92" rx="14"/>
+    <text class="mono label accent" x="402" y="170">THIS MIRROR</text>
+    <text class="mono repo" x="402" y="201">jacobluo/pstack</text>
+  </a>
+  <g transform="translate(394 244)">
+    <use href="#plugin"/>
+    <text class="mono caption" x="30" y="19">Plugins</text>
+    <use href="#skill" x="104"/>
+    <text class="mono caption" x="134" y="19">Skills CLI</text>
   </g>
-  <g class="ink" font-size="36" font-weight="600" letter-spacing="-1">
-    <text x="742" y="64">Codex</text>
-    <text x="742" y="128">Claude Code</text>
-    <text x="742" y="192">CodeBuddy</text>
+
+  <g class="wire">
+    <path d="M674 182C723 182 724 34 792 34 M674 182C723 182 728 66 792 66 M674 182C723 182 733 98 792 98"/>
+    <path d="M674 182C723 182 733 138 792 138 M674 182C723 182 742 170 792 170 M674 182C723 182 742 202 792 202"/>
+    <path d="M674 182C723 182 733 234 792 234 M674 182C723 182 733 266 792 266 M674 182C723 182 728 298 792 298 M674 182C723 182 724 330 792 330"/>
+    <path class="trunk" d="M637 182H674"/>
+  </g>
+  <circle class="dot" cx="674" cy="182" r="3.7"/>
+  <g id="plugins" transform="translate(792 20)">
+    <g><use href="#agent"/><use href="#plugin"/><text x="31" y="20">Codex</text></g>
+    <g transform="translate(0 32)"><use href="#agent"/><use href="#plugin"/><text x="31" y="20">Claude Code</text></g>
+    <g transform="translate(0 64)"><use href="#agent"/><use href="#plugin"/><text x="31" y="20">CodeBuddy</text></g>
+  </g>
+  <g id="skills-cli-agents" transform="translate(792 124)">
+    <g><use href="#agent"/><use href="#skill"/><text x="31" y="20">OpenCode</text></g>
+    <g transform="translate(0 32)"><use href="#agent"/><use href="#skill"/><text x="31" y="20">Gemini CLI</text></g>
+    <g transform="translate(0 64)"><use href="#agent"/><use href="#skill"/><text x="31" y="20">GitHub Copilot</text></g>
+    <g transform="translate(0 96)"><use href="#agent"/><use href="#skill"/><text x="31" y="20">Antigravity</text></g>
+    <g transform="translate(0 128)"><use href="#agent"/><use href="#skill"/><text x="31" y="20">Cline</text></g>
+    <g transform="translate(0 160)"><use href="#agent"/><use href="#skill"/><text x="31" y="20">Pi</text></g>
+    <g transform="translate(0 192)"><use href="#agent" stroke-dasharray="4 3"/><use href="#skill"/><text class="caption" x="31" y="19">+ other agents</text></g>
   </g>
 </svg>
